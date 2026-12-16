@@ -74,6 +74,9 @@ class WbShareCard extends StatefulWidget {
 
 /// The state of a [WbShareCard]. It can turn the card into a picture.
 class WbShareCardState extends State<WbShareCard> {
+  /// Made by Flutter. Reach it with a `GlobalKey<WbShareCardState>`.
+  WbShareCardState();
+
   final GlobalKey _root = GlobalKey();
   int _exports = 0;
 
