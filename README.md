@@ -105,7 +105,8 @@ The [example](example/) shows all of them, with twelve whole screens.
 - **Pixels.** Edges, dots and baselines snap to whole physical pixels, also at scales such as 2.625. Use `WbText` instead of `Text`, and `WbScrollController` for your own scrolling pages, to keep it that way.
 - **Letters.** ChiKareGo2 has Western European letters only. A text with a letter it lacks is set in Departure Mono as a whole, and if that lacks it too, in the phone's own font.
 - **Large text.** Text follows the phone's text size. Only the text printed on the share card, the serial on a band's edge and the words on a switch stay as they are.
-- **Words.** Every word a component shows or speaks can be changed with a parameter, except the names of the four categories.
+- **Words.** Every word a component shows or speaks can be changed with a parameter.
+- **Kinds of night.** Music, comedy, festival and theatre are ready to use. `WbCategory.music.named('Música')` translates one, and `WbCategory('Film', color: Color(0xFF9FC5FF))` makes your own. Choose light colours, because black text is printed on them.
 - **Right to left.** Layouts mirror. Bands, stars, switches, segmented keys and the share card are drawn like printed objects and stay as they are.
 - **Touch, keyboard, speech.** Touch areas are at least 44 by 44 under a `WbTheme`. Every control works with a keyboard and has a spoken label.
 

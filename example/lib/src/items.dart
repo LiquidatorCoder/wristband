@@ -194,7 +194,9 @@ final List<GalleryItem> galleryItems = [
       ])
         WbDitherPhoto(
           height: 130,
-          category: scene.category,
+          category: WbCategory.defaults.firstWhere(
+            (c) => c.scenes.contains(scene),
+          ),
           scene: scene,
           seed: scene.name,
           alt: alt,

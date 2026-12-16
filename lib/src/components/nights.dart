@@ -7,6 +7,7 @@ import '../foundation/cells.dart';
 import '../foundation/layouts.dart';
 import '../foundation/patterns.dart';
 import '../foundation/text.dart';
+import '../theme/category.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../theme/type.dart';

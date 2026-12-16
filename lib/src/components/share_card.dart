@@ -10,6 +10,7 @@ import '../foundation/patterns.dart';
 import '../foundation/pixel_grid.dart';
 import '../foundation/text.dart';
 import '../foundation/upright.dart';
+import '../theme/category.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../theme/type.dart';

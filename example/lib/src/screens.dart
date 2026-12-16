@@ -668,7 +668,7 @@ class ExploreScreen extends StatelessWidget {
           child: Row(
             spacing: 8,
             children: [
-              for (final c in WbCategory.values)
+              for (final c in WbCategory.defaults)
                 WbChip.category(c, selected: c == chosen, onTap: () => set(c)),
             ],
           ),

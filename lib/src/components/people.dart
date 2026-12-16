@@ -7,6 +7,7 @@ import '../foundation/js_math.dart';
 import '../foundation/layouts.dart';
 import '../foundation/patterns.dart';
 import '../foundation/text.dart';
+import '../theme/category.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../theme/type.dart';
@@ -16,7 +17,7 @@ import 'pressable.dart';
 int _seed(String handle, int face) =>
     seedOf(face == 0 ? handle : '$handle#$face');
 
-Color _ground(int seed) => WbCategory.values[seed % 4].color;
+Color _ground(int seed) => WbCategory.defaults[seed % 4].color;
 
 /// A person, drawn as a mirrored pixel pattern made from their handle.
 ///

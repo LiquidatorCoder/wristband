@@ -18,6 +18,7 @@ export 'src/components/window.dart';
 export 'src/foundation/box.dart' show WbBox, WbBoxStyle, WbLine, WbLines;
 export 'src/foundation/snapped_scroll.dart' show WbScrollController;
 export 'src/foundation/text.dart' show WbText, WbWrap;
+export 'src/theme/category.dart';
 export 'src/theme/theme.dart' show WbInkScope, WbMode, WbTheme;
 export 'src/theme/tokens.dart';
 export 'src/theme/type.dart';

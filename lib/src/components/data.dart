@@ -11,6 +11,7 @@ import '../foundation/layouts.dart';
 import '../foundation/patterns.dart';
 import '../foundation/pixel_grid.dart';
 import '../foundation/text.dart';
+import '../theme/category.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../theme/type.dart';
@@ -608,6 +609,7 @@ class WbYearGrid extends StatelessWidget {
   const WbYearGrid({
     required this.year,
     required this.nights,
+    this.categories,
     this.onNight,
     this.goingWord = 'Going',
     this.monthLetters = 'JFMAMJJASOND',
@@ -621,6 +623,12 @@ class WbYearGrid extends StatelessWidget {
 
   /// The nights out.
   final List<WbYearNight> nights;
+
+  /// The kinds in the legend, in order, also when there was no such night.
+  ///
+  /// Null shows the four of the design, or only the kinds in [nights] when one
+  /// of them is your own. Kinds that are missing here are added at the end.
+  final List<WbCategory>? categories;
 
   /// Called with the filled cell nearest to a tap, within reach of a finger.
   ///
@@ -646,10 +654,17 @@ class WbYearGrid extends StatelessWidget {
         '${'${night.day}'.padLeft(2, '0')}',
   ].join(', ');
 
-  Map<WbCategory, int> get _tally => {
-    for (final k in WbCategory.values)
-      k: nights.where((n) => !n.going && n.category == k).length,
-  };
+  Map<WbCategory, int> get _tally {
+    final usual = nights.every((n) => WbCategory.defaults.contains(n.category));
+    return {
+      for (final k in {
+        ...categories ?? (usual ? WbCategory.defaults : const <WbCategory>[]),
+        for (final n in nights)
+          if (!n.going) n.category,
+      })
+        k: nights.where((n) => !n.going && n.category == k).length,
+    };
+  }
 
   /// What a screen reader says.
   String get spoken {

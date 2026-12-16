@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../foundation/box.dart';
 import '../foundation/layouts.dart';
 import '../foundation/text.dart';
+import '../theme/category.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../theme/type.dart';

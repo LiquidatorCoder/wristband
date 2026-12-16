@@ -8,63 +8,8 @@ import '../foundation/cells.dart';
 import '../foundation/js_math.dart';
 import '../foundation/pixel_grid.dart';
 import '../foundation/scenes.dart';
+import '../theme/category.dart';
 import '../theme/tokens.dart';
-
-/// The pictures that are painted when there is no photo.
-enum WbScene {
-  /// A band under light beams.
-  stage(WbCategory.music),
-
-  /// Someone behind the decks.
-  booth(WbCategory.music),
-
-  /// A guitar against a wall of amplifiers.
-  amps(WbCategory.music),
-
-  /// Hands up under confetti.
-  hands(WbCategory.music),
-
-  /// A microphone in a spotlight.
-  mic(WbCategory.comedy),
-
-  /// A stool with a glass of water.
-  stool(WbCategory.comedy),
-
-  /// A small room with lamps on the tables.
-  tables(WbCategory.comedy),
-
-  /// Tents at sunset.
-  field(WbCategory.festival),
-
-  /// A big wheel at dusk.
-  wheel(WbCategory.festival),
-
-  /// The main stage from the crowd.
-  mainstage(WbCategory.festival),
-
-  /// Two actors in a spotlight.
-  curtain(WbCategory.theatre),
-
-  /// Two masks on a curtain.
-  masks(WbCategory.theatre),
-
-  /// The stage from the back row.
-  seats(WbCategory.theatre);
-
-  const WbScene(this.category);
-
-  /// The kind of night it belongs to.
-  final WbCategory category;
-
-  /// The scene for a show. The same [seed] always gives the same one.
-  static WbScene pick(WbCategory category, String seed) {
-    final all = [
-      for (final s in values)
-        if (s.category == category) s,
-    ];
-    return all[seedOf(seed) % all.length];
-  }
-}
 
 /// A picture reduced to three inks in a fixed 4 by 4 dither.
 ///
@@ -171,7 +116,7 @@ class _WbDitherPhotoState extends State<WbDitherPhoto> {
 
   String get _seed => widget.seed ?? widget.alt;
 
-  WbScene get _scene => widget.scene ?? WbScene.pick(widget.category, _seed);
+  WbScene get _scene => widget.scene ?? widget.category.sceneFor(_seed);
 
   /// Shrinks the photo to one pixel per dot and reads how light each one is.
   Future<void> _readTones(int w, int h) async {

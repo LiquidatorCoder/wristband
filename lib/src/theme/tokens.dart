@@ -1,28 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-/// The four kinds of live night.
-enum WbCategory {
-  /// Concerts and club nights.
-  music('Music', Color(0xFFFF8FCB)),
-
-  /// Stand-up and comedy.
-  comedy('Comedy', Color(0xFFFFDF75)),
-
-  /// Festivals.
-  festival('Festival', Color(0xFF8FE0C4)),
-
-  /// Plays and musicals.
-  theatre('Theatre', Color(0xFFF5826E));
-
-  const WbCategory(this.word, this.color);
-
-  /// The word that is always printed beside the colour.
-  final String word;
-
-  /// The colour of the band. It is the same in Day and Night.
-  final Color color;
-}
-
 /// The colours that do not change between Day and Night.
 abstract final class WbInk {
   /// The stage frame and the dark ink of a dithered picture.
