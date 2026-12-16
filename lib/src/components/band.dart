@@ -7,6 +7,7 @@ import '../foundation/upright.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../theme/type.dart';
+import 'pressable.dart';
 
 /// What is printed on a band.
 @immutable
@@ -206,7 +207,7 @@ class WbBand extends StatelessWidget {
         const SizedBox(width: 24),
       ],
     );
-    final box = WbBox(
+    Widget box(bool focused) => WbBox(
       style: WbBoxStyle(
         color: inks.face ?? (d.going ? c.content : cat),
         lines: flat
@@ -217,6 +218,7 @@ class WbBand extends StatelessWidget {
             : const BorderRadius.all(Radius.circular(WbRadius.band)),
         shadows: flat || d.going ? const [] : [WbShadow(line, 0, 2)],
         clip: !flat,
+        focusRing: focused ? c.focusRing : null,
       ),
       child: Stack(
         children: [
@@ -233,7 +235,8 @@ class WbBand extends StatelessWidget {
             width: 32,
             child: WbBox(
               style: WbBoxStyle(
-                color: cat,
+                // Not painted twice, which would show at the round corners.
+                color: d.going || inks.face != null ? cat : null,
                 lines: const WbLines(right: WbLine(WbInk.onBand, dashed: true)),
                 pattern: const CheckerArt(WbInk.bandPrint),
               ),
@@ -266,13 +269,18 @@ class WbBand extends StatelessWidget {
         ],
       ),
     );
+    if (onTap != null) {
+      return Pressable(
+        onTap: onTap,
+        label: d.spoken,
+        builder: (context, _, focused) => box(focused),
+      );
+    }
     return Semantics(
       container: true,
-      button: onTap != null,
       label: d.spoken,
-      onTap: onTap,
       excludeSemantics: true,
-      child: onTap == null ? box : GestureDetector(onTap: onTap, child: box),
+      child: box(false),
     );
   }
 }

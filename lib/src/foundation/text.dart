@@ -324,12 +324,15 @@ class TextSetter {
     return w;
   }
 
-  /// Only acts when the last line is shorter than a third of the space. Then
-  /// it looks for the breaks that leave the least uneven edge over the last
-  /// four lines and a last line that is long enough.
+  /// Only acts when the last line is one word that is shorter than a third of
+  /// the space. Then it looks for the breaks over the last four lines that
+  /// leave the least uneven edge and more than one word at the end.
   List<TextRange> _pretty(double width, List<TextRange> greedy) {
     final last = greedy.last;
-    if (_widthOf(last.start, last.end) >= width / 3) return greedy;
+    if (text.substring(last.start, last.end).trim().contains(' ') ||
+        _widthOf(last.start, last.end) >= width / 3) {
+      return greedy;
+    }
     final keep = math.max(0, greedy.length - 4);
     final start = greedy[keep].start;
     final stops = [
@@ -348,7 +351,7 @@ class TextSetter {
         final slack = width - w;
         final c = to < n - 1
             ? slack * slack
-            : (w < width / 3 ? width * width * 4 : 0);
+            : (i == n - 2 ? width * width * 4 : 0);
         if (cost[i] + c < cost[to]) {
           cost[to] = cost[i] + c;
           from[to] = i;
@@ -364,8 +367,14 @@ class TextSetter {
   }
 
   /// Paints the lines in a box on [grid] that is [width] wide. The canvas must
-  /// be in physical pixels.
-  void paint(Canvas canvas, PixelGrid grid, double width, TextAlign align) {
+  /// be in physical pixels. [top] moves the text down, in logical pixels.
+  void paint(
+    Canvas canvas,
+    PixelGrid grid,
+    double width,
+    TextAlign align, {
+    double top = 0,
+  }) {
     final rtl = direction == TextDirection.rtl;
     final toRight = switch (align) {
       TextAlign.right => 1.0,
@@ -375,7 +384,7 @@ class TextSetter {
       TextAlign.start || TextAlign.justify => rtl ? 1.0 : 0.0,
     };
     for (final (i, l) in _lines.indexed) {
-      final base = grid.snapY(i * lineHeight + baseline);
+      final base = grid.snapY(top + i * lineHeight + baseline);
       canvas
         ..save()
         ..translate(grid.x + (width - l.width) * toRight * ratio, base)

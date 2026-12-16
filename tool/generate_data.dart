@@ -21,10 +21,8 @@ void main() {
   stdout.write(r.stdout);
 }
 
-String _camel(String s) => s.replaceAllMapped(
-  RegExp(r'-(\w)'),
-  (m) => m[1]!.toUpperCase(),
-);
+String _camel(String s) =>
+    s.replaceAllMapped(RegExp(r'-(\w)'), (m) => m[1]!.toUpperCase());
 
 // ---- Icons: every path is made of whole-number horizontal and vertical lines
 // on a 24 x 24 grid, so it is the same thing as a 24 x 24 bitmap.
@@ -36,9 +34,7 @@ void _icons() {
   final paths = <String, String>{};
   for (final n in names) {
     final svg = File('design/dl/px/package/svg/$n.svg').readAsStringSync();
-    paths[n] = RegExp(
-      ' d="([^"]+)"',
-    ).allMatches(svg).map((m) => m[1]!).join();
+    paths[n] = RegExp(' d="([^"]+)"').allMatches(svg).map((m) => m[1]!).join();
   }
   final heart = paths['heart']!;
   paths['heart-full'] = heart.substring(0, heart.indexOf('z') + 1);

@@ -24,7 +24,13 @@ int physicalLine(double width, double ratio) {
 /// new grid, so art inside it is drawn square and then transformed as a whole.
 @immutable
 class PixelGrid {
-  const PixelGrid._(this.ratio, this._position, this._local, this._base);
+  const PixelGrid._(
+    this.ratio,
+    this._position,
+    this._local,
+    this._base, {
+    required this.scaled,
+  });
 
   /// Finds the grid position of [box]. Call it while painting.
   factory PixelGrid.of(RenderBox box, double ratio) {
@@ -32,6 +38,7 @@ class PixelGrid {
     var step = Offset.zero;
     Offset? local;
     var baseX = 0, baseY = 0;
+    var scaled = false;
     void close() {
       if (local == null) {
         local = step;
@@ -45,7 +52,8 @@ class PixelGrid {
     RenderObject child = box;
     final m = Matrix4.identity();
     for (var parent = child.parent; parent != null; parent = child.parent) {
-      if (parent is RenderView || child is RenderPixelRoot) break;
+      if (parent is RenderView) break;
+      if (child is RenderPixelRoot && child.active) break;
       m.setIdentity();
       parent.applyPaintTransform(child, m);
       final s = m.storage;
@@ -57,7 +65,10 @@ class PixelGrid {
           s[3] == 0 &&
           s[7] == 0 &&
           s[15] == 1;
-      if (!moveOnly) break;
+      if (!moveOnly) {
+        scaled = true;
+        break;
+      }
       final by = Offset(s[12], s[13]);
       position += by;
       if (parent is RenderAbstractViewport || parent is RenderSliver) {
@@ -75,11 +86,16 @@ class PixelGrid {
       position,
       local!,
       Offset(baseX.toDouble(), baseY.toDouble()),
+      scaled: scaled,
     );
   }
 
   /// Physical pixels per logical pixel.
   final double ratio;
+
+  /// Whether the object is inside a scale or a rotation. Thin lines are then
+  /// smoothed, because they would get lost between the pixels of the screen.
+  final bool scaled;
 
   final Offset _position;
   final Offset _local;
@@ -101,8 +117,12 @@ class PixelGrid {
   double snapY(double by) => _snapY(by);
 
   /// A part of the object, given in logical pixels, on whole physical pixels.
-  Rect part(Rect r) =>
-      Rect.fromLTRB(_snapX(r.left), _snapY(r.top), _snapX(r.right), _snapY(r.bottom));
+  Rect part(Rect r) => Rect.fromLTRB(
+    _snapX(r.left),
+    _snapY(r.top),
+    _snapX(r.right),
+    _snapY(r.bottom),
+  );
 
   /// The box of an object of this [size], on whole physical pixels.
   Rect snap(Size size) => Rect.fromLTRB(
@@ -143,16 +163,27 @@ class PixelRoot extends SingleChildRenderObjectWidget {
   final bool active;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => active
-      ? RenderPixelRoot()
-      : RenderRepaintBoundary();
+  RenderObject createRenderObject(BuildContext context) =>
+      RenderPixelRoot(active);
 
   @override
-  bool operator ==(Object other) => identical(this, other);
-
-  @override
-  int get hashCode => identityHashCode(this);
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as RenderPixelRoot).active = active;
 }
 
-/// The render object of an active [PixelRoot].
-class RenderPixelRoot extends RenderRepaintBoundary {}
+/// The render object of a [PixelRoot].
+class RenderPixelRoot extends RenderRepaintBoundary {
+  /// Starts a grid when [_active].
+  RenderPixelRoot(this._active);
+
+  bool _active;
+
+  /// Whether the grid starts here.
+  bool get active => _active;
+
+  set active(bool value) {
+    if (value == _active) return;
+    _active = value;
+    markNeedsPaint();
+  }
+}

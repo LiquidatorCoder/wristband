@@ -95,4 +95,39 @@ abstract final class Samples {
       serial: '05',
     ),
   ];
+
+  /// The nights of 2026.
+  static const year = [
+    WbYearNight(1, 9, WbCategory.music, act: 'Night'),
+    WbYearNight(1, 24, WbCategory.comedy, act: 'Night'),
+    WbYearNight(2, 6, WbCategory.music, act: 'Night'),
+    WbYearNight(2, 14, WbCategory.theatre, act: 'Night'),
+    WbYearNight(3, 1, WbCategory.music, act: 'Night'),
+    WbYearNight(3, 20, WbCategory.music, act: 'Night'),
+    WbYearNight(3, 21, WbCategory.comedy, act: 'Night'),
+    WbYearNight(4, 11, WbCategory.music, act: 'Night'),
+    WbYearNight(4, 30, WbCategory.theatre, act: 'Night'),
+    WbYearNight(5, 8, WbCategory.music, act: 'Night'),
+    WbYearNight(5, 23, WbCategory.music, act: 'Night'),
+    WbYearNight(6, 5, WbCategory.comedy, act: 'Night'),
+    WbYearNight(6, 19, WbCategory.music, act: 'Night'),
+    WbYearNight(7, 3, WbCategory.festival, act: 'Night'),
+    WbYearNight(7, 4, WbCategory.festival, act: 'Night'),
+    WbYearNight(7, 25, WbCategory.music, act: 'Night'),
+    WbYearNight(8, 14, WbCategory.festival, act: 'Night'),
+    WbYearNight(8, 15, WbCategory.festival, act: 'Night'),
+    WbYearNight(8, 16, WbCategory.festival, act: 'Night'),
+    WbYearNight(9, 12, WbCategory.music, act: 'Night'),
+    WbYearNight(9, 26, WbCategory.comedy, act: 'Night'),
+    WbYearNight(10, 10, WbCategory.music, act: 'Night'),
+    WbYearNight(10, 17, WbCategory.music, act: 'Night'),
+    WbYearNight(11, 8, WbCategory.music, act: 'Night'),
+    WbYearNight(11, 20, WbCategory.theatre, act: 'Night'),
+    WbYearNight(12, 3, WbCategory.comedy, act: 'Night'),
+    WbYearNight(12, 12, WbCategory.music, act: 'Night'),
+    WbYearNight(12, 29, WbCategory.music, act: 'Marigold Static', going: true),
+  ];
+
+  /// How often each rating was given, from half a star to five.
+  static const ratings = [1, 0, 2, 1, 3, 6, 14, 31, 44, 29];
 }

@@ -21,7 +21,32 @@ class RectBatch {
   }
 
   /// Draws everything that was added, moved by [dx] and [dy].
-  void draw(Canvas canvas, [double dx = 0, double dy = 0]) {
+  ///
+  /// With [smooth] the edges are smoothed, for drawings with thin lines inside
+  /// a scale.
+  void draw(
+    Canvas canvas, {
+    double dx = 0,
+    double dy = 0,
+    bool smooth = false,
+  }) {
+    if (smooth) {
+      _byColor.forEach((argb, rects) {
+        final paint = Paint()..color = Color(argb);
+        for (var i = 0; i < rects.length; i += 4) {
+          canvas.drawRect(
+            Rect.fromLTRB(
+              rects[i] + dx,
+              rects[i + 1] + dy,
+              rects[i + 2] + dx,
+              rects[i + 3] + dy,
+            ),
+            paint,
+          );
+        }
+      });
+      return;
+    }
     const limit = 16000;
     _byColor.forEach((argb, rects) {
       final paint = Paint()
@@ -54,9 +79,14 @@ class RectBatch {
 
 /// The first whole pixel that belongs to [cell] when [cells] squares are
 /// spread over [pixels]. A pixel belongs to the cell under its middle.
-int cellEdge(int cell, int cells, int pixels) =>
+///
+/// When a cell starts exactly in the middle of a pixel, that pixel is its own,
+/// or with [late] it still belongs to the cell before.
+int cellEdge(int cell, int cells, int pixels, {bool late = false}) => late
+    // floor(cell * pixels / cells + 0.5), in whole numbers.
+    ? (2 * cell * pixels + cells) ~/ (2 * cells)
     // ceil(cell * pixels / cells - 0.5), in whole numbers.
-    (2 * cell * pixels - cells + 2 * cells - 1) ~/ (2 * cells);
+    : (2 * cell * pixels + cells - 1) ~/ (2 * cells);
 
 /// Adds [columns] by [rows] squares to [batch], stretched over the box from
 /// ([x], [y]) that is [width] by [height] physical pixels.
@@ -69,11 +99,15 @@ void addCells(
   required int width,
   required int height,
   required Color? Function(int column, int row) colorAt,
+  bool late = false,
 }) {
   final xs = [
-    for (var i = 0; i <= columns; i++) x + cellEdge(i, columns, width),
+    for (var i = 0; i <= columns; i++)
+      x + cellEdge(i, columns, width, late: late),
   ];
-  final ys = [for (var i = 0; i <= rows; i++) y + cellEdge(i, rows, height)];
+  final ys = [
+    for (var i = 0; i <= rows; i++) y + cellEdge(i, rows, height, late: late),
+  ];
   for (var r = 0; r < rows; r++) {
     if (ys[r] == ys[r + 1]) continue;
     for (var c = 0; c < columns;) {
@@ -97,6 +131,9 @@ abstract class PixelArt {
   /// Adds the drawing for [box], whose edges are whole physical pixels.
   /// [ratio] is the number of physical pixels in a logical one.
   void addTo(RectBatch batch, Rect box, double ratio);
+
+  /// Whether it has lines so thin that they need smoothing inside a scale.
+  bool get thin => false;
 }
 
 /// Shows a [PixelArt], filling the space it is given.
@@ -182,7 +219,12 @@ class _RenderPixelArt extends RenderBox {
     grid.paint(
       context.canvas,
       offset,
-      (canvas) => _batch!.draw(canvas, box.left, box.top),
+      (canvas) => _batch!.draw(
+        canvas,
+        dx: box.left,
+        dy: box.top,
+        smooth: grid.scaled && _art.thin,
+      ),
     );
   }
 

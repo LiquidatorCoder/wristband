@@ -3,7 +3,6 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -94,27 +93,43 @@ void main() {
             ),
           );
           await tester.pump();
+          if (item.name == 'NightPhoto' || item.name == 'screen-one-night') {
+            // The stand-in photo is decoded outside the test's fake time.
+            await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 200)),
+            );
+            await tester.pump();
+          }
           final boundary =
               key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
           final text = <Rect>[];
           void visit(RenderObject o) {
             final type = o.runtimeType.toString();
+            final grid =
+                type == '_RenderGridPaint' &&
+                (o as RenderBox).size.height > 100;
             if (o is RenderBox &&
                 (type == 'RenderWbText' ||
                     type == '_RenderSideways' ||
+                    grid ||
                     o is RenderEditable)) {
-              final r = MatrixUtils.transformRect(
+              var r = MatrixUtils.transformRect(
                 o.getTransformTo(boundary),
                 Offset.zero & o.size,
               );
-              text.add(
-                Rect.fromLTRB(
-                  r.left * scale,
-                  r.top * scale,
-                  r.right * scale,
-                  r.bottom * scale,
-                ).inflate(1),
-              );
+              // The month letters of the year grid are part of its drawing.
+              if (grid) r = Rect.fromLTWH(r.left, r.top, 16, r.height);
+              final seen = r.intersect(clipOf(o, boundary));
+              if (seen.width > 0 && seen.height > 0) {
+                text.add(
+                  Rect.fromLTRB(
+                    seen.left * scale,
+                    seen.top * scale,
+                    seen.right * scale,
+                    seen.bottom * scale,
+                  ).inflate(1),
+                );
+              }
             }
             o.visitChildren(visit);
           }
@@ -143,6 +158,22 @@ void main() {
   });
 }
 
+/// The part of [boundary] where [o] can be seen past everything that clips it.
+Rect clipOf(RenderObject o, RenderObject boundary) {
+  var seen = Rect.largest;
+  var child = o;
+  for (var p = o.parent; p != null && child != boundary; p = p.parent) {
+    final clip = p.describeApproximatePaintClip(child);
+    if (clip != null) {
+      seen = seen.intersect(
+        MatrixUtils.transformRect(p.getTransformTo(boundary), clip),
+      );
+    }
+    child = p;
+  }
+  return seen;
+}
+
 Map<String, Object?> compare(Pixels a, Pixels b, List<Rect> text) {
   if (a.width != b.width || a.height != b.height) {
     return {'size': '${a.width}x${a.height} ${b.width}x${b.height}'};
@@ -160,6 +191,7 @@ Map<String, Object?> compare(Pixels a, Pixels b, List<Rect> text) {
     }
   }
   var shapes = 0, shapesMax = 0, soft = 0, hard = 0, letters = 0;
+  final far = <String>[];
   var l = a.width, t = a.height, right = -1, bottom = -1;
   for (var i = 0; i < mask.length; i++) {
     final o = i * 4;
@@ -174,6 +206,8 @@ Map<String, Object?> compare(Pixels a, Pixels b, List<Rect> text) {
       if (d > 96) hard++;
     } else if (d > 0) {
       shapes++;
+      if (d > 40 && far.length < 6)
+        far.add('${i % a.width},${i ~/ a.width}:$d');
       if (d > shapesMax) shapesMax = d;
       final x = i % a.width, y = i ~/ a.width;
       if (x < l) l = x;
@@ -183,16 +217,23 @@ Map<String, Object?> compare(Pixels a, Pixels b, List<Rect> text) {
     }
   }
   var moved = 0;
+  final at = <String>[];
   for (final r in text) {
-    if (_shift(a, b, r) != (0, 0)) moved++;
+    final s = _shift(a, b, r);
+    if (s != (0, 0)) {
+      moved++;
+      at.add('$r by $s');
+    }
   }
   return {
     'pixels': mask.length,
     'texts': text.length,
     'moved': moved,
+    if (at.isNotEmpty) 'movedAt': at,
     'shapes': shapes,
     'shapesMax': shapesMax,
     if (shapes > 0) 'at': [l, t, right, bottom],
+    if (far.isNotEmpty) 'far': far,
     'letters': letters,
     'soft': soft,
     'hard': hard,

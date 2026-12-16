@@ -301,7 +301,11 @@ class RenderWbBox extends RenderShiftedBox {
     final grid = PixelGrid.of(this, _ratio);
     final box = grid.snap(size);
     final lines = _physicalLines;
-    grid.paint(context.canvas, offset, (c) => _paintBox(c, box, lines));
+    grid.paint(
+      context.canvas,
+      offset,
+      (c) => _paintBox(c, box, lines, grid.scaled),
+    );
     final child = this.child;
     if (child != null) {
       final at = offset + (child.parentData! as BoxParentData).offset;
@@ -346,10 +350,10 @@ class RenderWbBox extends RenderShiftedBox {
     }
   }
 
-  void _paintBox(Canvas c, Rect box, EdgeInsets w) {
+  void _paintBox(Canvas c, Rect box, EdgeInsets w, bool scaled) {
     if (box.isEmpty) return;
     final s = _style;
-    final round = s.radius != BorderRadius.zero;
+    final round = s.radius != BorderRadius.zero || scaled;
     final outer = _rrect(box, 0);
     final inner = _inner(box, w);
     double move(double v) => roundHalfUp(v * _ratio).toDouble();
@@ -406,7 +410,7 @@ class RenderWbBox extends RenderShiftedBox {
       c.save();
       if (round) c.clipRRect(inner);
       c.clipRect(area, doAntiAlias: false);
-      batch.draw(c);
+      batch.draw(c, smooth: scaled);
       c.restore();
     }
 
@@ -433,10 +437,17 @@ class RenderWbBox extends RenderShiftedBox {
       c.restore();
     }
 
-    _paintLines(c, box, w, outer, inner);
+    _paintLines(c, box, w, outer, inner, scaled);
   }
 
-  void _paintLines(Canvas c, Rect b, EdgeInsets w, RRect outer, RRect inner) {
+  void _paintLines(
+    Canvas c,
+    Rect b,
+    EdgeInsets w,
+    RRect outer,
+    RRect inner,
+    bool scaled,
+  ) {
     final lines = _style.lines;
     final round = _style.radius != BorderRadius.zero;
     if (lines.uniform && !lines.left!.dashed) {
@@ -445,7 +456,7 @@ class RenderWbBox extends RenderShiftedBox {
         inner,
         Paint()
           ..color = lines.left!.color
-          ..isAntiAlias = round,
+          ..isAntiAlias = round || scaled,
       );
       return;
     }
@@ -455,7 +466,7 @@ class RenderWbBox extends RenderShiftedBox {
     }
     void side(WbLine? line, Rect r, bool across) {
       if (line == null) return;
-      paintLine(c, r, line, across: across);
+      paintLine(c, r, line, across: across, smooth: scaled);
     }
 
     side(lines.top, Rect.fromLTWH(b.left, b.top, b.width, w.top), true);
@@ -506,7 +517,19 @@ class RenderWbBox extends RenderShiftedBox {
       )
       ..close();
     final metric = path.computeMetrics().first;
-    final dash = width * 3, gap = width * 2;
+    // The gap is fitted so that the last one ends where the first dash starts.
+    // The browser measures the edge in whole line widths, a little short.
+    final dash = width * 3;
+    final corners =
+        outer.tlRadiusX + outer.trRadiusX + outer.blRadiusX + outer.brRadiusX;
+    final around = 2 * (r.width + r.height) - (2 - math.pi / 2) * corners;
+    final length = (around / width - 0.85).floorToDouble() * width;
+    final fewer = (length / (width * 5)).floor();
+    double gapFor(int n) => (length - n * dash) / n;
+    final few = gapFor(fewer), many = gapFor(fewer + 1);
+    final gap = many <= 0 || (few - width * 2).abs() < (many - width * 2).abs()
+        ? few
+        : many;
     final dashes = Path();
     for (var at = 0.0; at < metric.length; at += dash + gap) {
       dashes.addPath(metric.extractPath(at, at + dash), Offset.zero);
@@ -548,11 +571,17 @@ class RenderWbBox extends RenderShiftedBox {
 
 /// Fills [r] with [line]. [across] is true for a horizontal line.
 /// Everything is in physical pixels.
-void paintLine(Canvas c, Rect r, WbLine line, {required bool across}) {
+void paintLine(
+  Canvas c,
+  Rect r,
+  WbLine line, {
+  required bool across,
+  bool smooth = false,
+}) {
   if (r.isEmpty) return;
   final paint = Paint()..color = line.color;
   if (!line.dashed) {
-    c.drawRect(r, paint..isAntiAlias = false);
+    c.drawRect(r, paint..isAntiAlias = smooth);
     return;
   }
   final length = across ? r.width : r.height;

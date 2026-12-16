@@ -5,7 +5,9 @@ import 'package:flutter/foundation.dart';
 
 import '../data/icons.g.dart';
 import '../data/sprites.g.dart';
+import '../theme/tokens.dart';
 import 'cells.dart';
+import 'js_math.dart';
 import 'pixel_grid.dart';
 
 /// A checkerboard of 2px squares, starting in the top left corner.
@@ -33,8 +35,9 @@ class CheckerArt extends PixelArt {
     for (var y = 0, row = 0; y < h; y += cell, row++) {
       final bottom = math.min(h, y + cell);
       for (final (from, to) in spans) {
-        if (inner != null)
+        if (inner != null) {
           batch.add(l + from, t + y, l + to, t + bottom, inner!);
+        }
         for (var col = from ~/ cell; col * cell < to; col++) {
           // The first square of the first row is empty.
           if ((col + row).isEven) continue;
@@ -68,6 +71,9 @@ class GrooveArt extends PixelArt {
 
   /// The ink.
   final Color color;
+
+  @override
+  bool get thin => true;
 
   @override
   void addTo(RectBatch batch, Rect box, double ratio) {
@@ -219,6 +225,7 @@ class IconArt extends PixelArt {
       y: box.top.round(),
       width: box.width.round(),
       height: box.height.round(),
+      late: true,
       colorAt: (c, r) => rows[r] & (1 << (23 - c)) != 0 ? color : null,
     );
   }
@@ -263,4 +270,115 @@ class SpriteArt extends PixelArt {
 
   @override
   int get hashCode => name.hashCode;
+}
+
+/// The dashed rules under each line of a note.
+class RulesArt extends PixelArt {
+  /// Rules of [color], one at the foot of every [step] logical pixels.
+  const RulesArt(this.color, this.step);
+
+  /// The ink.
+  final Color color;
+
+  /// The height of a line.
+  final double step;
+
+  @override
+  void addTo(RectBatch batch, Rect box, double ratio) {
+    final line = physicalLine(1, ratio);
+    final dash = roundHalfUp(4 * ratio), every = roundHalfUp(6 * ratio);
+    final right = box.right.round();
+    for (var i = 1; ; i++) {
+      final y = box.top.round() + roundHalfUp(i * step * ratio);
+      if (y > box.bottom.round()) break;
+      for (var x = box.left.round(); x < right; x += every) {
+        batch.add(x, y - line, math.min(right, x + dash), y, color);
+      }
+    }
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is RulesArt && other.color == color && other.step == step;
+
+  @override
+  int get hashCode => Object.hash(color, step);
+}
+
+/// A mirrored face on a 10 by 10 grid with an empty edge.
+class FaceArt extends PixelArt {
+  /// The face drawn from [seed].
+  const FaceArt(this.seed);
+
+  /// Decides every square.
+  final int seed;
+
+  @override
+  void addTo(RectBatch batch, Rect box, double ratio) {
+    final random = seededRandom(seed);
+    final on = [
+      for (var y = 0; y < 8; y++) [for (var x = 0; x < 4; x++) random() > 0.5],
+    ];
+    addCells(
+      batch,
+      columns: 10,
+      rows: 10,
+      x: box.left.round(),
+      y: box.top.round(),
+      width: box.width.round(),
+      height: box.height.round(),
+      colorAt: (c, r) {
+        if (c < 1 || c > 8 || r < 1 || r > 8) return null;
+        return on[r - 1][c < 5 ? c - 1 : 8 - c] ? WbInk.onBand : null;
+      },
+    );
+  }
+
+  @override
+  bool operator ==(Object other) => other is FaceArt && other.seed == seed;
+
+  @override
+  int get hashCode => seed;
+}
+
+/// The printed strip on a pass: 60 thin columns. It is a pattern, not a code.
+class StripArt extends PixelArt {
+  /// The strip drawn from [seed] in [color].
+  const StripArt(this.seed, this.color);
+
+  /// Decides the bars.
+  final int seed;
+
+  /// The ink.
+  final Color color;
+
+  @override
+  void addTo(RectBatch batch, Rect box, double ratio) {
+    final random = seededRandom(seed);
+    final on = List.filled(60, false);
+    for (var x = 0; x < 60;) {
+      final w = 1 + (random() * 3).floor();
+      for (var i = x; i < x + w && i < 60; i++) {
+        on[i] = true;
+      }
+      x += w + 1 + (random() * 2).floor();
+    }
+    addCells(
+      batch,
+      columns: 60,
+      rows: 1,
+      x: box.left.round(),
+      y: box.top.round(),
+      width: box.width.round(),
+      height: box.height.round(),
+      colorAt: (c, _) => on[c] ? color : null,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is StripArt && other.seed == seed && other.color == color;
+
+  @override
+  int get hashCode => Object.hash(seed, color);
 }
