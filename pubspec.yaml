@@ -1,0 +1,51 @@
+name: wristband
+description: >-
+  A pixel-exact late-nineties desktop design system for Flutter, in cream and
+  lavender, with collectable wristbands, dithered pictures and pixel type.
+version: 0.1.0
+repository: https://github.com/LiquidatorCoder/wristband
+issue_tracker: https://github.com/LiquidatorCoder/wristband/issues
+topics:
+  - design-system
+  - ui
+  - widget
+  - pixel-art
+  - retro
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.1"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  cupertino_ui: ^1.1.8
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  material_ui: ^1.14.0
+
+screenshots:
+  - description: Three screens by day
+    path: screenshots/screens-day.png
+  - description: Three screens by night
+    path: screenshots/screens-night.png
+
+flutter:
+  licenses:
+    - licenses/ChiKareGo2.txt
+    - licenses/DepartureMono.txt
+    - licenses/Redaction50.txt
+    - licenses/Pixelarticons.txt
+  fonts:
+    - family: ChiKareGo2
+      fonts:
+        - asset: lib/fonts/ChiKareGo2.ttf
+    - family: Departure Mono
+      fonts:
+        - asset: lib/fonts/DepartureMono.otf
+    - family: Redaction 50
+      fonts:
+        - asset: lib/fonts/Redaction50-Regular.ttf

@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test tool example/lib example/test
+      - run: flutter analyze
+      - run: flutter test
+      - name: Seeded numbers in JavaScript
+        run: |
+          mkdir -p build
+          dart compile js tool/check_js_math.dart -o build/check_js_math.js
+          node build/check_js_math.js
+      - run: flutter test
+        working-directory: example
+      - run: flutter pub publish --dry-run
+
+  # The comparison with the approved pictures runs on Windows only, because
+  # letter edges differ between systems.
+  parity:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test test/parity_test.dart
+        working-directory: example
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: parity
+          path: example/build/parity
