@@ -58,14 +58,16 @@ Widget demoGrid(List<Widget> children) => LayoutBuilder(
   },
 );
 
-/// One thing at each end of a line.
-Widget between(Widget start, Widget end) => Row(
-  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  spacing: 8,
-  children: [
-    Flexible(child: start),
-    end,
-  ],
+/// One thing at each end of a line, or under each other when they do not fit.
+Widget between(Widget start, Widget end) => SizedBox(
+  width: double.infinity,
+  child: Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: 8,
+    runSpacing: 8,
+    children: [start, end],
+  ),
 );
 
 /// Keeps one value, so a component can be tried out.

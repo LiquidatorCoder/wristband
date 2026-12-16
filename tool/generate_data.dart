@@ -29,8 +29,10 @@ String _camel(String s) =>
 
 void _icons() {
   final source = File('design/src/build.mjs').readAsStringSync();
-  final list = RegExp(r"const IC=\[([^\]]+)\]").firstMatch(source)![1]!;
-  final names = [for (final m in RegExp("'([^']+)'").allMatches(list)) m[1]!];
+  final list = RegExp(r'const IC=\[([^\]]+)\]').firstMatch(source)![1]!;
+  final names = [
+    for (final m in RegExp(r'\x27([^\x27]+)\x27').allMatches(list)) m[1]!,
+  ];
   final paths = <String, String>{};
   for (final n in names) {
     final svg = File('design/dl/px/package/svg/$n.svg').readAsStringSync();

@@ -132,6 +132,7 @@ class WbBand extends StatelessWidget {
     this.onTap,
     this.flat = false,
     this.inks = const BandInks(),
+    this.semanticsLabel,
     super.key,
   });
 
@@ -149,6 +150,9 @@ class WbBand extends StatelessWidget {
 
   /// Other inks, for the share card.
   final BandInks inks;
+
+  /// What a screen reader says instead of [WbBandData.spoken].
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -272,13 +276,13 @@ class WbBand extends StatelessWidget {
     if (onTap != null) {
       return Pressable(
         onTap: onTap,
-        label: d.spoken,
+        label: semanticsLabel ?? d.spoken,
         builder: (context, _, focused) => box(focused),
       );
     }
     return Semantics(
       container: true,
-      label: d.spoken,
+      label: semanticsLabel ?? d.spoken,
       excludeSemantics: true,
       child: box(false),
     );

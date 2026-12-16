@@ -368,13 +368,13 @@ class _WbScrollPaneState extends State<WbScrollPane> {
               container: true,
               explicitChildNodes: true,
               label: widget.label,
-              child: FocusableActionDetector(
-                focusNode: _focus,
-                onShowFocusHighlight: (v) => setState(() => _ring = v),
-                child: Focus(
-                  canRequestFocus: false,
-                  skipTraversal: true,
-                  onKeyEvent: (node, event) => _key(_focus, event),
+              child: Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                onKeyEvent: (node, event) => _key(_focus, event),
+                child: FocusableActionDetector(
+                  focusNode: _focus,
+                  onShowFocusHighlight: (v) => setState(() => _ring = v),
                   child: WbBox(
                     style: WbBoxStyle(
                       focusRing: _ring ? c.focusRing : null,

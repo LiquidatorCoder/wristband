@@ -75,7 +75,6 @@ class _PressableState extends State<Pressable> {
     if (widget.label != null) child = ExcludeSemantics(child: child);
     return HitSlop(
       child: Semantics.fromProperties(
-        container: true,
         properties: SemanticsProperties(
           enabled: on,
           button: given == null ? true : given.button,

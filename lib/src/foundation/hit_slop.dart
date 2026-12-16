@@ -68,17 +68,27 @@ class RenderHitSlopRegion extends RenderProxyBox {
 /// [HitSlopRegion], without taking more room in the layout.
 class HitSlop extends SingleChildRenderObjectWidget {
   /// Grows the touch area of [child].
-  const HitSlop({required super.child, super.key});
+  const HitSlop({required super.child, this.merge = false, super.key});
+
+  /// Speaks everything inside as one thing.
+  final bool merge;
 
   /// The smallest touch area, in both directions.
   static const double least = 44;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => RenderHitSlop();
+  RenderObject createRenderObject(BuildContext context) =>
+      RenderHitSlop(merge: merge);
 }
 
 /// The render object of a [HitSlop].
 class RenderHitSlop extends RenderProxyBox {
+  /// Speaks everything inside as one thing when [merge].
+  RenderHitSlop({this.merge = false});
+
+  /// Whether everything inside is spoken as one thing.
+  final bool merge;
+
   final List<RenderHitSlopRegion> _regions = [];
 
   /// The area that takes touches, in local coordinates.
@@ -95,6 +105,16 @@ class RenderHitSlop extends RenderProxyBox {
 
   @override
   Rect get semanticBounds => touchRect;
+
+  // The node is here, not on the child, so that a screen reader also gets the
+  // whole touch area.
+  @override
+  void describeSemanticsConfiguration(SemanticsConfiguration config) {
+    super.describeSemanticsConfiguration(config);
+    config
+      ..isSemanticBoundary = true
+      ..isMergingSemanticsOfDescendants = merge;
+  }
 
   @override
   void attach(PipelineOwner owner) {

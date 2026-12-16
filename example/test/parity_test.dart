@@ -3,31 +3,20 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wristband/wristband.dart';
 import 'package:wristband_example/src/items.dart';
 
+import 'fonts.dart';
+
 const _only = String.fromEnvironment('items');
 const _root = '../design/reference';
 const _out = 'build/parity';
-
-Future<void> loadFonts() async {
-  for (final (family, file) in const [
-    ('ChiKareGo2', 'ChiKareGo2.ttf'),
-    ('Departure Mono', 'DepartureMono.otf'),
-    ('Redaction 50', 'Redaction50-Regular.ttf'),
-  ]) {
-    final bytes = File('../lib/fonts/$file').readAsBytesSync();
-    await (FontLoader(
-      'packages/wristband/$family',
-    )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
-  }
-}
 
 class Pixels {
   Pixels(this.data, this.width, this.height);
@@ -206,8 +195,9 @@ Map<String, Object?> compare(Pixels a, Pixels b, List<Rect> text) {
       if (d > 96) hard++;
     } else if (d > 0) {
       shapes++;
-      if (d > 40 && far.length < 6)
+      if (d > 40 && far.length < 6) {
         far.add('${i % a.width},${i ~/ a.width}:$d');
+      }
       if (d > shapesMax) shapesMax = d;
       final x = i % a.width, y = i ~/ a.width;
       if (x < l) l = x;

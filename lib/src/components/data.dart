@@ -76,6 +76,7 @@ class WbStarRating extends StatefulWidget {
     this.label = 'Your rating',
     this.onChanged,
     this.inks,
+    this.spoken = inWords,
     super.key,
   });
 
@@ -94,6 +95,13 @@ class WbStarRating extends StatefulWidget {
   /// The line, the filled part and the empty part, when they are not the ones
   /// of the theme.
   final (Color, Color, Color)? inks;
+
+  /// Turns a rating into the words a screen reader says.
+  final String Function(double value) spoken;
+
+  /// The default of [spoken], such as '4.5 of 5 stars'.
+  static String inWords(double value) =>
+      '${value.toStringAsFixed(value % 1 == 0 ? 0 : 1)} of 5 stars';
 
   @override
   State<WbStarRating> createState() => _WbStarRatingState();
@@ -124,8 +132,7 @@ class _WbStarRatingState extends State<WbStarRating> {
     return KeyEventResult.handled;
   }
 
-  static String _say(double v) =>
-      '${v.toStringAsFixed(v % 1 == 0 ? 0 : 1)} of 5 stars';
+  String _say(double v) => widget.spoken(v);
 
   @override
   Widget build(BuildContext context) {
@@ -172,7 +179,6 @@ class _WbStarRatingState extends State<WbStarRating> {
     );
     return HitSlop(
       child: Semantics(
-        container: true,
         slider: true,
         label: widget.label,
         value: _say(v),
@@ -181,6 +187,8 @@ class _WbStarRatingState extends State<WbStarRating> {
         onIncrease: () => _set(v + 0.5),
         onDecrease: () => _set(v - 0.5),
         child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
           onKeyEvent: _key,
           child: FocusableActionDetector(
             mouseCursor: SystemMouseCursors.click,
@@ -204,6 +212,7 @@ class WbRatingBars extends StatelessWidget {
     this.ratingsWord = 'ratings',
     this.lowLabel = 'half a star',
     this.highLabel = 'five',
+    this.semanticsLabel,
     super.key,
   });
 
@@ -222,6 +231,9 @@ class WbRatingBars extends StatelessWidget {
   /// The words under the last bar.
   final String highLabel;
 
+  /// What a screen reader says instead of the average and the total.
+  final String? semanticsLabel;
+
   @override
   Widget build(BuildContext context) {
     final c = WbTheme.of(context);
@@ -230,7 +242,7 @@ class WbRatingBars extends StatelessWidget {
     return Semantics(
       container: true,
       image: true,
-      label: '$average average from $total $ratingsWord',
+      label: semanticsLabel ?? '$average average from $total $ratingsWord',
       excludeSemantics: true,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -603,6 +615,8 @@ class WbYearGrid extends StatelessWidget {
     this.onNight,
     this.goingWord = 'Going',
     this.monthLetters = 'JFMAMJJASOND',
+    this.semanticsLabel,
+    this.spokenNight = inWords,
     super.key,
   });
 
@@ -613,6 +627,8 @@ class WbYearGrid extends StatelessWidget {
   final List<WbYearNight> nights;
 
   /// Called with the filled cell nearest to a tap, within reach of a finger.
+  ///
+  /// With a keyboard the arrows go from night to night and Enter opens one.
   final ValueChanged<WbYearNight>? onNight;
 
   /// The word for nights that are still to come.
@@ -620,6 +636,19 @@ class WbYearGrid extends StatelessWidget {
 
   /// One letter per month.
   final String monthLetters;
+
+  /// What a screen reader says instead of [spoken].
+  final String? semanticsLabel;
+
+  /// What a screen reader says for one night, when [onNight] is set.
+  final String Function(int year, WbYearNight night) spokenNight;
+
+  /// The default of [spokenNight], such as 'Kite Season, 2026-11-08'.
+  static String inWords(int year, WbYearNight night) => [
+    if (night.act.isEmpty) night.category.word else night.act,
+    '$year-${'${night.month}'.padLeft(2, '0')}-'
+        '${'${night.day}'.padLeft(2, '0')}',
+  ].join(', ');
 
   Map<WbCategory, int> get _tally => {
     for (final k in WbCategory.values)
@@ -639,25 +668,25 @@ class WbYearGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = WbTheme.of(context);
-    final painter = _YearPainter(
+    _YearPainter paint([WbYearNight? ring]) => _YearPainter(
       year: year,
       nights: {for (final n in nights) (n.month, n.day): n},
       colors: c,
       letters: monthLetters,
+      ring: ring,
     );
-    Widget map = GridPaint(painter: painter);
-    if (onNight != null) {
-      map = LayoutBuilder(
-        builder: (context, box) => GestureDetector(
-          excludeFromSemantics: true,
-          onTapUp: (d) {
-            final night = painter.nearest(d.localPosition, box.maxWidth);
-            if (night != null) onNight!(night);
-          },
-          child: GridPaint(painter: painter),
-        ),
-      );
-    }
+    final map = onNight == null
+        ? GridPaint(painter: paint())
+        : _NightMap(
+            nights: [...nights]
+              ..sort(
+                (a, b) =>
+                    a.month != b.month ? a.month - b.month : a.day - b.day,
+              ),
+            paint: paint,
+            spoken: (n) => spokenNight(year, n),
+            onNight: onNight!,
+          );
     Widget key(Color? fill, String word, [int? count]) => Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 6,
@@ -696,24 +725,118 @@ class WbYearGrid extends StatelessWidget {
     );
     return Semantics(
       container: true,
-      label: spoken,
-      excludeSemantics: true,
+      explicitChildNodes: true,
+      label: semanticsLabel ?? spoken,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          map,
+          if (onNight == null) ExcludeSemantics(child: map) else map,
           const SizedBox(height: WbSpace.s3),
-          Wrap(
-            spacing: WbSpace.s3,
-            runSpacing: WbSpace.s1,
-            children: [
-              for (final e in _tally.entries)
-                key(e.key.color, e.key.word, e.value),
-              key(null, goingWord),
-            ],
+          ExcludeSemantics(
+            child: Wrap(
+              spacing: WbSpace.s3,
+              runSpacing: WbSpace.s1,
+              children: [
+                for (final e in _tally.entries)
+                  key(e.key.color, e.key.word, e.value),
+                key(null, goingWord),
+              ],
+            ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The map when its nights can be opened: by touch, keyboard or screen reader.
+class _NightMap extends StatefulWidget {
+  const _NightMap({
+    required this.nights,
+    required this.paint,
+    required this.spoken,
+    required this.onNight,
+  });
+
+  final List<WbYearNight> nights;
+  final _YearPainter Function([WbYearNight? ring]) paint;
+  final String Function(WbYearNight night) spoken;
+  final ValueChanged<WbYearNight> onNight;
+
+  @override
+  State<_NightMap> createState() => _NightMapState();
+}
+
+class _NightMapState extends State<_NightMap> {
+  int _index = 0;
+  bool _focused = false;
+
+  int get _at => _index.clamp(0, widget.nights.length - 1);
+
+  void _go(int by) =>
+      setState(() => _index = (_at + by).clamp(0, widget.nights.length - 1));
+
+  KeyEventResult _key(FocusNode node, KeyEvent event) {
+    if (event is KeyUpEvent || widget.nights.isEmpty) {
+      return KeyEventResult.ignored;
+    }
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.arrowRight || LogicalKeyboardKey.arrowDown:
+        _go(1);
+      case LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.arrowUp:
+        _go(-1);
+      case LogicalKeyboardKey.home:
+        _go(-widget.nights.length);
+      case LogicalKeyboardKey.end:
+        _go(widget.nights.length);
+      case LogicalKeyboardKey.enter ||
+          LogicalKeyboardKey.numpadEnter ||
+          LogicalKeyboardKey.space:
+        widget.onNight(widget.nights[_at]);
+      default:
+        return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final nights = widget.nights;
+    if (nights.isEmpty) return GridPaint(painter: widget.paint());
+    final at = _at;
+    final painter = widget.paint(_focused ? nights[at] : null);
+    final before = math.max(0, at - 1);
+    final after = math.min(nights.length - 1, at + 1);
+    return Semantics(
+      container: true,
+      button: true,
+      value: widget.spoken(nights[at]),
+      decreasedValue: widget.spoken(nights[before]),
+      increasedValue: widget.spoken(nights[after]),
+      onDecrease: () => _go(-1),
+      onIncrease: () => _go(1),
+      onTap: () => widget.onNight(nights[at]),
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: _key,
+        child: FocusableActionDetector(
+          mouseCursor: SystemMouseCursors.click,
+          onShowFocusHighlight: (v) => setState(() => _focused = v),
+          child: LayoutBuilder(
+            builder: (context, box) => GestureDetector(
+              excludeFromSemantics: true,
+              onTapUp: (d) {
+                final night = painter.nearest(d.localPosition, box.maxWidth);
+                if (night == null) return;
+                _index = nights.indexOf(night);
+                widget.onNight(night);
+              },
+              child: GridPaint(painter: painter),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -725,12 +848,16 @@ class _YearPainter extends GridPainter {
     required this.nights,
     required this.colors,
     required this.letters,
+    this.ring,
   });
 
   final int year;
   final Map<(int, int), WbYearNight> nights;
   final WbColors colors;
   final String letters;
+
+  /// The night with the keyboard focus.
+  final WbYearNight? ring;
 
   static double _cell(double width) => math.max(0, (width - 16 - 31) / 31);
 
@@ -810,6 +937,25 @@ class _YearPainter extends GridPainter {
       );
       b.draw(canvas);
     }
+    if (ring case final night?) {
+      final r = grid.part(_at(night.month, night.day, size.width));
+      final b = RectBatch();
+      void frame(double out, Color color) {
+        final o = r.inflate(out * line);
+        b.add(
+          o.left.round(),
+          o.top.round(),
+          o.right.round(),
+          o.bottom.round(),
+          color,
+        );
+      }
+
+      frame(4, colors.focusRing);
+      frame(1, colors.outline);
+      frame(0, night.going ? colors.content : night.category.color);
+      b.draw(canvas);
+    }
     for (var m = 0; m < 12 && m < letters.length; m++) {
       final setter = TextSetter(
         text: letters[m],
@@ -838,6 +984,7 @@ class _YearPainter extends GridPainter {
       other.year == year &&
       identical(other.colors, colors) &&
       other.letters == letters &&
+      other.ring == ring &&
       other.nights.length == nights.length &&
       nights.entries.every((e) => other.nights[e.key] == e.value);
 

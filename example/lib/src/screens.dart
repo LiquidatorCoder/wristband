@@ -43,7 +43,7 @@ class Phone extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (tight)
+            if (tight && MediaQuery.textScalerOf(context).scale(16) <= 16)
               ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 60),
                 child: children.first,
@@ -344,7 +344,9 @@ class PrintedScreen extends StatelessWidget {
         child: SizedBox(
           height: 494,
           child: OverflowBox(
+            minWidth: 360,
             maxWidth: 360,
+            minHeight: 640,
             maxHeight: 640,
             alignment: Alignment.topCenter,
             child: Transform.scale(

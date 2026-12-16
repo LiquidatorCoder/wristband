@@ -24,6 +24,10 @@ enum WbWrap {
 /// Use this instead of [Text] inside the design. It puts each baseline on a
 /// whole physical pixel, spreads the line height evenly, chooses the face for
 /// the letters in [text] and grows with the phone's text size.
+///
+/// When the phone's text is large, [maxLines] grows with it, so that the words
+/// stay readable, and a word that is wider than the space gets smaller again,
+/// but never smaller than its own size, instead of being broken in two.
 class WbText extends StatelessWidget {
   /// Shows [text] in [type].
   const WbText(
@@ -32,6 +36,7 @@ class WbText extends StatelessWidget {
     this.color,
     this.align = TextAlign.start,
     this.maxLines,
+    this.growLines = true,
     this.wrap = WbWrap.greedy,
     this.semanticsLabel,
     super.key,
@@ -52,6 +57,9 @@ class WbText extends StatelessWidget {
   /// Cut the text with an ellipsis after this many lines.
   final int? maxLines;
 
+  /// Whether large phone text may take more than [maxLines].
+  final bool growLines;
+
   /// How to break lines.
   final WbWrap wrap;
 
@@ -65,6 +73,7 @@ class WbText extends StatelessWidget {
     color: color ?? WbInkScope.of(context),
     align: align,
     maxLines: maxLines,
+    growLines: growLines,
     wrap: wrap,
     semanticsLabel: semanticsLabel,
   );
@@ -77,6 +86,7 @@ class _RawText extends LeafRenderObjectWidget {
     required this.color,
     required this.align,
     required this.maxLines,
+    required this.growLines,
     required this.wrap,
     required this.semanticsLabel,
   });
@@ -86,20 +96,29 @@ class _RawText extends LeafRenderObjectWidget {
   final Color color;
   final TextAlign align;
   final int? maxLines;
+  final bool growLines;
   final WbWrap wrap;
   final String? semanticsLabel;
 
-  TextSetter _setter(BuildContext context) => TextSetter(
-    text: text,
-    type: type,
-    color: color,
-    ratio: pixelRatioOf(context),
-    scaler: MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling,
-    direction: Directionality.maybeOf(context) ?? TextDirection.ltr,
-    locale: Localizations.maybeLocaleOf(context),
-    maxLines: maxLines,
-    wrap: wrap,
-  );
+  TextSetter _setter(BuildContext context) {
+    final scaler =
+        MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
+    final lines = maxLines;
+    final grown = scaler.scale(type.size) / type.size;
+    return TextSetter(
+      text: text,
+      type: type,
+      color: color,
+      ratio: pixelRatioOf(context),
+      scaler: scaler,
+      direction: Directionality.maybeOf(context) ?? TextDirection.ltr,
+      locale: Localizations.maybeLocaleOf(context),
+      maxLines: lines == null || !growLines
+          ? lines
+          : math.max(lines, (lines * grown).round()),
+      wrap: wrap,
+    );
+  }
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
@@ -176,10 +195,12 @@ class TextSetter {
   double? _minWidth;
 
   /// The font size after the phone's text size is applied.
-  late final double fontSize = scaler.scale(type.size);
+  late double fontSize = _asked;
+
+  late final double _asked = scaler.scale(type.size);
 
   /// The height of one line.
-  late final double lineHeight = type.lineHeight * fontSize / type.size;
+  double get lineHeight => type.lineHeight * fontSize / type.size;
 
   /// Whether [other] would take the same space.
   bool sameShape(TextSetter other) =>
@@ -209,10 +230,13 @@ class TextSetter {
 
   void _measure() {
     if (_maxWidth != null) return;
+    final now = fontSize;
+    fontSize = _asked;
     final p = _painter(text)..layout();
     _maxWidth = math.max(0, _up(p.maxIntrinsicWidth));
     _minWidth = math.min(_maxWidth!, _up(p.minIntrinsicWidth));
     p.dispose();
+    fontSize = now;
   }
 
   /// The width on a single line.
@@ -244,7 +268,11 @@ class TextSetter {
       _release();
       _laidFor = width;
       if (text.isEmpty) return Size(0, lineHeight);
-      final single = !text.contains('\n') && width + 0.01 >= maxWidth;
+      fontSize = _asked > type.size && minWidth > width + 0.01
+          ? math.max(type.size, (_asked * width / minWidth).floorToDouble())
+          : _asked;
+      final wide = maxWidth * fontSize / _asked;
+      final single = !text.contains('\n') && width + 0.01 >= wide;
       _lines = single ? [_line(text, double.infinity, false)] : _break(width);
     }
     var wide = 0.0;

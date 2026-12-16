@@ -407,6 +407,7 @@ class _FieldInputState extends State<FieldInput>
                   type: type,
                   color: c.inkMuted,
                   maxLines: rows ?? 1,
+                  growLines: false,
                 ),
               ),
             BaselineSnap(baseline: baseline, child: editor),
@@ -427,27 +428,26 @@ class _FieldInputState extends State<FieldInput>
           );
         }
         return HitSlop(
-          child: MergeSemantics(
-            child: Semantics(
-              label: widget.label,
-              hint: text.isEmpty ? widget.placeholder : null,
-              enabled: widget.enabled,
-              child: MouseRegion(
-                cursor: widget.enabled
-                    ? SystemMouseCursors.text
-                    : SystemMouseCursors.forbidden,
-                child: TextFieldTapRegion(
-                  child: IgnorePointer(
-                    ignoring: !widget.enabled,
-                    child: _gestures.buildGestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      child: WbBox(
-                        style: WbBoxStyle(
-                          focusRing: _focus.hasFocus ? c.focusRing : null,
-                          focusGap: 4,
-                        ),
-                        child: body,
+          merge: true,
+          child: Semantics(
+            label: widget.label,
+            hint: text.isEmpty ? widget.placeholder : null,
+            enabled: widget.enabled,
+            child: MouseRegion(
+              cursor: widget.enabled
+                  ? SystemMouseCursors.text
+                  : SystemMouseCursors.forbidden,
+              child: TextFieldTapRegion(
+                child: IgnorePointer(
+                  ignoring: !widget.enabled,
+                  child: _gestures.buildGestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    child: WbBox(
+                      style: WbBoxStyle(
+                        focusRing: _focus.hasFocus ? c.focusRing : null,
+                        focusGap: 4,
                       ),
+                      child: body,
                     ),
                   ),
                 ),
