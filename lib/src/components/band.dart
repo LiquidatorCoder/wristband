@@ -21,6 +21,7 @@ class WbBandData {
     required this.serial,
     this.rating,
     this.going = false,
+    this.goingWord = 'Going',
   });
 
   /// Who was on.
@@ -45,6 +46,9 @@ class WbBandData {
   /// Whether the night is still to come.
   final bool going;
 
+  /// The word on the band, in capitals, while the night is still to come.
+  final String goingWord;
+
   /// The same band with some parts changed.
   WbBandData copyWith({
     String? act,
@@ -54,6 +58,7 @@ class WbBandData {
     String? serial,
     double? rating,
     bool? going,
+    String? goingWord,
   }) => WbBandData(
     act: act ?? this.act,
     venue: venue ?? this.venue,
@@ -62,6 +67,7 @@ class WbBandData {
     serial: serial ?? this.serial,
     rating: rating ?? this.rating,
     going: going ?? this.going,
+    goingWord: goingWord ?? this.goingWord,
   );
 
   /// The same band before it has been rated.
@@ -72,6 +78,7 @@ class WbBandData {
     category: category,
     serial: serial,
     going: going,
+    goingWord: goingWord,
   );
 
   /// What a screen reader says.
@@ -80,7 +87,7 @@ class WbBandData {
     venue,
     date,
     category.word,
-    if (going) 'going',
+    if (going) goingWord,
     if (rating != null && rating != 0)
       '${rating!.toStringAsFixed(rating! % 1 == 0 ? 0 : 1)} of 5 stars',
   ].join(', ');
@@ -94,11 +101,12 @@ class WbBandData {
       other.category == category &&
       other.serial == serial &&
       other.rating == rating &&
-      other.going == going;
+      other.going == going &&
+      other.goingWord == goingWord;
 
   @override
   int get hashCode =>
-      Object.hash(act, venue, date, category, serial, rating, going);
+      Object.hash(act, venue, date, category, serial, rating, going, goingWord);
 }
 
 /// The inks of a band, for when it is not printed on its own colour.
@@ -196,7 +204,11 @@ class WbBand extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               if (d.going)
-                WbText('GOING', type: WbType.pixel16, color: ink)
+                WbText(
+                  d.goingWord.toUpperCase(),
+                  type: WbType.pixel16,
+                  color: ink,
+                )
               else if (d.rating != null && d.rating != 0)
                 WbText(
                   d.rating!.toStringAsFixed(1),

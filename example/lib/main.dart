@@ -197,7 +197,13 @@ class _StageState extends State<_Stage> {
           controller: _scroll,
           child: Align(
             alignment: Alignment.topLeft,
-            child: Builder(builder: widget.item.build),
+            child: Padding(
+              // A phone has a frame around it.
+              padding: EdgeInsets.all(
+                widget.item.name.startsWith('screen-') ? WbSpace.s4 : 0,
+              ),
+              child: Builder(builder: widget.item.build),
+            ),
           ),
         ),
       ),

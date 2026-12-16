@@ -27,7 +27,18 @@ dev_dependencies:
     sdk: flutter
   material_ui: ^1.14.0
 
+screenshots:
+  - description: Three screens by day
+    path: docs/images/screens-day.png
+  - description: Three screens by night
+    path: docs/images/screens-night.png
+
 flutter:
+  licenses:
+    - licenses/ChiKareGo2.txt
+    - licenses/DepartureMono.txt
+    - licenses/Redaction50.txt
+    - licenses/Pixelarticons.txt
   fonts:
     - family: ChiKareGo2
       fonts:

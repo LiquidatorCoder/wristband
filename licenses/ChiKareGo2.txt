@@ -1,0 +1,8 @@
+ChiKareGo2
+
+ChiKareGo2 by Giles Booth.
+
+Its gallery page says "Creative Commons Attribution" and gives no version:
+https://www.pentacom.jp/pentacom/bitfontmaker2/gallery/?id=3780
+
+The font file is included unchanged.

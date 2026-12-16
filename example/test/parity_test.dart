@@ -1,3 +1,16 @@
+// Compares every item with its approved picture.
+//
+//   flutter test test/parity_test.dart
+//   flutter test test/parity_test.dart --dart-define=items=Band,Button
+//   flutter test test/parity_test.dart --dart-define=record=true
+//
+// The pictures go to build/parity. A text that moved, or a pixel outside the
+// letters that differs more than test/parity_baseline.json allows, fails the
+// test. `record` writes a new baseline; after that, run
+// `dart run tool/parity_report.dart` at the root and explain any new number
+// there. Letter edges differ between systems, so Windows is the one system this
+// runs on.
+@TestOn('windows')
 @Timeout(Duration(minutes: 30))
 library;
 
@@ -17,6 +30,8 @@ import 'fonts.dart';
 const _only = String.fromEnvironment('items');
 const _root = '../design/reference';
 const _out = 'build/parity';
+const _record = bool.fromEnvironment('record');
+const _baseline = 'test/parity_baseline.json';
 
 class Pixels {
   Pixels(this.data, this.width, this.height);
@@ -42,6 +57,9 @@ void main() {
       if (_only.isEmpty || _only.split(',').contains(i.name)) i,
   ];
   final results = <Map<String, Object?>>[];
+  final known = _record
+      ? const <String, Object?>{}
+      : jsonDecode(File(_baseline).readAsStringSync()) as Map<String, Object?>;
   for (final item in items) {
     for (final mode in WbMode.values) {
       for (final scale in const [1, 2, 3]) {
@@ -134,8 +152,12 @@ void main() {
           }))!;
           final r = compare(want, got, text);
           results.add({'id': id, ...r});
-          // ignore: avoid_print
-          print('$id ${jsonEncode(r)}');
+          expect(r['size'], isNull, reason: 'the picture has another size');
+          expect(r['moved'], 0, reason: '${r['movedAt']}');
+          if (_record) return;
+          final [count, most] = (known[id]! as List<Object?>).cast<int>();
+          expect(r['shapes'], lessThanOrEqualTo(count), reason: '$r');
+          expect(r['shapesMax'], lessThanOrEqualTo(most), reason: '$r');
         });
       }
     }
@@ -144,6 +166,10 @@ void main() {
     File('$_out/results.json')
       ..createSync(recursive: true)
       ..writeAsStringSync(jsonEncode(results));
+    if (!_record) return;
+    File(_baseline).writeAsStringSync(
+      '{\n${[for (final r in results) '  "${r['id']}": [${r['shapes']}, ${r['shapesMax']}]'].join(',\n')}\n}\n',
+    );
   });
 }
 

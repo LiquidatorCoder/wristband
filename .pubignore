@@ -1,0 +1,17 @@
+# This file replaces .gitignore for publishing.
+.DS_Store
+.dart_tool/
+build/
+.idea/
+*.iml
+pubspec.lock
+
+# Reference material and tools of this repo, not part of the package.
+/design/
+/docs/brief.md
+/docs/parity.md
+/tool/
+/test/
+/example/test/
+/.github/
+/.fvmrc

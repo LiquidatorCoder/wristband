@@ -189,6 +189,7 @@ class WbDialog extends StatelessWidget {
     required this.actions,
     this.sprite,
     this.onClose,
+    this.closeLabel = 'Close',
     super.key,
   });
 
@@ -207,6 +208,9 @@ class WbDialog extends StatelessWidget {
   /// Shows a close button.
   final VoidCallback? onClose;
 
+  /// The spoken name of the close button.
+  final String closeLabel;
+
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,
@@ -218,6 +222,7 @@ class WbDialog extends StatelessWidget {
       title: title,
       tone: WbTone.active,
       onClose: onClose,
+      closeLabel: closeLabel,
       floats: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -285,6 +290,7 @@ class WbSheet extends StatelessWidget {
     required this.child,
     this.footer = const [],
     this.onClose,
+    this.closeLabel = 'Close',
     super.key,
   });
 
@@ -299,6 +305,9 @@ class WbSheet extends StatelessWidget {
 
   /// Called by the close button and by a tap on the dark layer.
   final VoidCallback? onClose;
+
+  /// The spoken name of the close button.
+  final String closeLabel;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -331,6 +340,7 @@ class WbSheet extends StatelessWidget {
                   flush: true,
                   scrolls: true,
                   onClose: onClose,
+                  closeLabel: closeLabel,
                   footer: footer,
                   child: child,
                 ),
