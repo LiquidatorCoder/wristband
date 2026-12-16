@@ -1,0 +1,12 @@
+<!-- @dsCard group="Windows" height=260 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ListRow</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo wb-demo--col'},h(W.Window,{title:'Search: "paper"',flush:true},h(W.ListRow,{title:'Paper Lanterns',sub:'Act · 41 shows logged',leading:h(W.Sprite,{name:'disc'}),selected:true,value:'4.3'}),h(W.ListRow,{title:'Paperback Comedy Club',sub:'Venue · Leeds',leading:h(W.Sprite,{name:'mic'}),chevron:true}),h(W.ListRow,{title:'Paper Tigers (matinee)',sub:'Show · Kala Hall, Mumbai',leading:h(W.Sprite,{name:'mask'}),chevron:true}))));
+</script>
+</body>
+</html>

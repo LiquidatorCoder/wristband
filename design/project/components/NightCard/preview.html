@@ -1,0 +1,12 @@
+<!-- @dsCard group="The band" height=290 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>NightCard</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo wb-demo--col'},h(W.NightCard,{name:'Noor',handle:'@noor',when:'last night',liked:true,band:{act:'Paper Lanterns',venue:'Harbour Rooms, Lisbon',date:'12 DEC',category:'music',rating:4.5,serial:'0027'},note:'Cried at the second song. Would cry again.',photo:{scene:'stage'}})));
+</script>
+</body>
+</html>

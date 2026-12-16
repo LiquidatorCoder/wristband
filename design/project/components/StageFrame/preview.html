@@ -1,0 +1,12 @@
+<!-- @dsCard group="Pictures" height=360 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>StageFrame</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo wb-demo--col'},h(W.StageFrame,{title:'Paper Lanterns',big:true,tags:['LIVE','MUSIC'],foot:'DOORS 19:00 · HARBOUR ROOMS'},h(W.DitherPhoto,{height:230,scene:'stage',category:'music',alt:'Band on stage under light beams'}))));
+</script>
+</body>
+</html>

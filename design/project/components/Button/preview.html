@@ -1,0 +1,12 @@
+<!-- @dsCard group="Controls" height=140 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Button</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo'},h(W.Button,{variant:'primary',icon:'plus'},'Log last night'),h(W.Button,{icon:'upload'},'Share'),h(W.Button,{pressed:true},'Pressed'),h(W.Button,{variant:'danger',icon:'trash'},'Delete band'),h(W.Button,{disabled:true},'Pick a show first')));
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!-- @dsCard group="Controls" height=250 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Field</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo wb-demo--grid'},h('div',null,h(W.Field,{label:'Where',value:'Vale Street Social'}),h(W.Field,{label:'Seat',placeholder:'Optional'}),h(W.Field,{label:'Date',value:'32 December',error:'That day does not exist.'})),h(W.Field,{variant:'box',icon:'search',label:'So I went to…',placeholder:'Act, show or venue',hint:'Typos are fine.'})));
+</script>
+</body>
+</html>

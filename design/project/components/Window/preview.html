@@ -1,0 +1,12 @@
+<!-- @dsCard group="Windows" height=560 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Window</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo wb-demo--grid'},h(W.Window,{title:'Who was there'},h('div',{className:'wb-between'},h(W.AvatarRow,{handles:['@noor','@teo','@imogen','@kaz'],total:31}),h(W.Button,null,'See all'))),h(W.Window,{title:'Log a night',tone:'active',onClose:function(){}},h('p',{className:'wb-note'},'So I went to…')),h(W.Window,{title:'Tonight in Lisbon',tone:'plain',footer:[h('span',{key:1,className:'wb-cap'},'3 shows'),h(W.Button,{key:2},'Open')]},h('p',{className:'wb-cap'},'Doors 19:00')),h(W.Window,{title:'Imogen, on Paper Lanterns'},h('p',{className:'wb-note'},'They opened with the quiet one, which nobody does. By the third song the whole balcony was singing the bass line.'),h('p',{className:'wb-note',style:{marginTop:20}},'The lights failed halfway through and they carried on in the dark for six minutes. I have been to louder shows and longer ones. I have not been to a better one.'))));
+</script>
+</body>
+</html>

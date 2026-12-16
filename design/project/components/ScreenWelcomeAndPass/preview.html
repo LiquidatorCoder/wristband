@@ -1,0 +1,12 @@
+<!-- @dsCard group="Screens" height=830 width=860 page -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ScreenWelcomeAndPass</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo',style:{gap:40,padding:24,justifyContent:'center'}},h(W._Phone,{time:'19:02'},h(W.AppBar),h('div',{className:'wb-pad'},h(W.DitherPhoto,{height:190,category:'music',scene:'booth',seed:'welcome',alt:'Someone behind the decks in front of a crowd'}),h('div',{style:{display:'grid',gap:8,margin:'-50px -24px 0 0'}},h(W.Band,Object.assign({},{act:'Paper Lanterns',venue:'Harbour Rooms, Lisbon',date:'12 DEC',category:'music',rating:4.5,serial:'0027'},{size:'lg',date:'SAT 12 DEC 2026'}))),h('h2',{className:'pixel-32',style:{margin:'8px 0 0'}},'Log a night, get a band'),h('p',{className:'wb-note'},'Rate the show, say what happened, and keep the band. See where your friends went without you.'),h('div',{style:{display:'grid',gap:8,marginTop:8}},h(W.Button,{variant:'primary',block:true},'Make my pass'),h(W.Button,{block:true},'I have a pass')))),h(W._Phone,{time:'19:03'},h(W.AppBar,{left:h(W.IconButton,{icon:'arrow-left',label:'Back'}),title:'Your pass'}),h('div',{className:'wb-pad',style:{paddingTop:0,gap:12}},h('div',{style:{display:'grid',justifyContent:'center'}},h(W.Pass,{editable:true,name:'Noor Haddad',handle:'@noor',home:'Lisbon',serial:'004127'})),h('p',{className:'wb-cap'},'Pick a face'),h(W.FacePicker,{handle:'@noor'}),h(W.Checkbox,{checked:true},'Anyone can see my bands'),h(W.Button,{variant:'primary',block:true},'Print my pass')))));
+</script>
+</body>
+</html>

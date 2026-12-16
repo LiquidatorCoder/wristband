@@ -1,0 +1,12 @@
+<!-- @dsCard group="Data" height=140 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>RatingBars</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo wb-demo--col'},h(W.RatingBars,{average:'4.3',counts:[1,0,2,1,3,6,14,31,44,29]})));
+</script>
+</body>
+</html>

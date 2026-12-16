@@ -1,0 +1,12 @@
+<!-- @dsCard group="The band" height=470 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Slip</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo wb-demo--col'},h(W.Slip,{band:Object.assign({},{act:'Paper Lanterns',venue:'Harbour Rooms, Lisbon',date:'12 DEC',category:'music',rating:4.5,serial:'0027'},{date:'SAT 12 DEC 2026',rating:undefined})},h(W.StarRating,{value:4.5,size:36,editable:true}),h(W.Field,{variant:'area',label:'What happened',value:'Cried at the second song. Would cry again.'}),h(W.Field,{label:'With',value:'Teo, Imogen'}))));
+</script>
+</body>
+</html>

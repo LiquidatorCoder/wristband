@@ -1,0 +1,38 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>wristband</title>
+<style>
+html,body{margin:0;height:100%}
+body{background:var(--canvas);color:var(--ink);overflow:hidden}
+.cover{position:relative;height:288px;overflow:hidden}
+.art{position:absolute;top:0;left:480px;width:480px;height:288px;overflow:hidden}
+.art svg{display:block}
+.band{rx:var(--radius-band)}
+.accent{fill:var(--accent)}.title{fill:var(--title)}.comedy{fill:var(--comedy)}.theatre{fill:var(--theatre)}.festival{fill:var(--festival)}
+.hole{fill:var(--canvas)}
+.words{position:absolute;left:var(--space-6);bottom:var(--space-6);max-width:440px}
+.name{margin:0;font:400 100px/1 var(--font-serif);color:var(--ink)}
+.tag{margin:var(--space-3) 0 0 4px;font:400 14px/18px var(--font-label);color:var(--ink-muted)}
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      accent 96 tall bled off the top (the brand, largest), title 48, comedy 48, theatre 24, festival 40 bled off the bottom: five bands, about 40% of 960 x 288
+  arrangement a staggered stack of bands all running off the right edge, the way BandStack wears them up an arm; gaps space-2
+  pattern     a literal motif, from "Everything you log becomes a band": the snap holes punched along a wristband, cut out in canvas
+  scales      heights and offsets in space-2 steps; hole pitch space-4, hole radius space-1; corners radius-band
+-->
+<rect class="accent band" x="16" y="-8" width="484" height="104"/><rect class="title band" x="96" y="104" width="404" height="48"/><rect class="comedy band" x="16" y="160" width="484" height="48"/><rect class="theatre band" x="176" y="216" width="324" height="24"/><rect class="festival band" x="56" y="248" width="444" height="48"/>
+<circle class="hole" cx="280" cy="44" r="4"/><circle class="hole" cx="296" cy="44" r="4"/><circle class="hole" cx="312" cy="44" r="4"/><circle class="hole" cx="328" cy="44" r="4"/><circle class="hole" cx="344" cy="44" r="4"/><circle class="hole" cx="360" cy="44" r="4"/><circle class="hole" cx="376" cy="44" r="4"/><circle class="hole" cx="392" cy="44" r="4"/><circle class="hole" cx="408" cy="44" r="4"/><circle class="hole" cx="424" cy="44" r="4"/><circle class="hole" cx="440" cy="44" r="4"/><circle class="hole" cx="456" cy="44" r="4"/><circle class="hole" cx="472" cy="44" r="4"/><circle class="hole" cx="376" cy="128" r="4"/><circle class="hole" cx="392" cy="128" r="4"/><circle class="hole" cx="408" cy="128" r="4"/><circle class="hole" cx="424" cy="128" r="4"/><circle class="hole" cx="440" cy="128" r="4"/><circle class="hole" cx="456" cy="128" r="4"/><circle class="hole" cx="472" cy="128" r="4"/><circle class="hole" cx="328" cy="184" r="4"/><circle class="hole" cx="344" cy="184" r="4"/><circle class="hole" cx="360" cy="184" r="4"/><circle class="hole" cx="376" cy="184" r="4"/><circle class="hole" cx="392" cy="184" r="4"/><circle class="hole" cx="408" cy="184" r="4"/><circle class="hole" cx="424" cy="184" r="4"/><circle class="hole" cx="440" cy="184" r="4"/><circle class="hole" cx="456" cy="184" r="4"/><circle class="hole" cx="472" cy="184" r="4"/>
+</svg>
+</div>
+<div class="words"><h1 class="name">wristband</h1><p class="tag">Keep the night on a little longer.</p></div>
+</div>
+</body>
+</html>

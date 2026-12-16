@@ -1,0 +1,12 @@
+<!-- @dsCard group="Screens" height=830 width=860 page -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ScreenHomeAndShow</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo',style:{gap:40,padding:24,justifyContent:'center'}},h(W._Phone,{bar:h(W.TabBar,{active:'home'})},h(W.AppBar,{right:h(W.IconButton,{icon:'notification',label:'Notifications'})}),h('div',{className:'wb-pad'},h(W.NightCard,{name:'Noor',handle:'@noor',when:'last night',liked:true,band:{act:'Paper Lanterns',venue:'Harbour Rooms, Lisbon',date:'12 DEC',category:'music',rating:4.5,serial:'0027'},note:'Cried at the second song. Would cry again.',photo:{scene:'hands',seed:'a'}}),h(W.NightCard,{name:'Teo',handle:'@teo',when:'3 Dec',band:{act:'Dev Okafor: Soft Launch',venue:'Vale Street Social, Leeds',date:'3 DEC',category:'comedy',rating:4,serial:'0026'},note:'He forgot the ending and it was better.',photo:{scene:'stool',seed:'b'}}),h(W.NightCard,{name:'Imogen',handle:'@imogen',when:'20 Nov',band:{act:'The Understudies',venue:'Kala Hall, Mumbai',date:'20 NOV',category:'theatre',rating:3.5,serial:'0025'},note:'The understudy stole it.',photo:{scene:'seats',seed:'c'}}))),h(W._Phone,{bar:h(W.TabBar,{active:'explore',quiet:true})},h(W.AppBar,{left:h(W.IconButton,{icon:'arrow-left',label:'Back'}),title:'Show',right:h(W.IconButton,{icon:'upload',label:'Share'})}),h('div',{className:'wb-pad'},h(W.StageFrame,{big:true,title:'Paper Lanterns',tags:['SAT 12 DEC','MUSIC'],foot:'DOORS 19:00 · HARBOUR ROOMS'},h(W.DitherPhoto,{height:170,scene:'stage',category:'music',seed:'show',alt:'Band on stage'})),h('div',{style:{display:'grid',gridTemplateColumns:'1fr auto auto',gap:8}},h(W.Button,{variant:'primary',icon:'check',block:true},'I went'),h(W.IconButton,{icon:'bookmark',label:'Add to list'}),h(W.IconButton,{icon:'map',label:'Harbour Rooms on the map'})),h(W.Window,{title:'The verdict'},h(W.RatingBars,{average:'4.3',counts:[1,0,2,1,3,6,14,31,44,29]})),h(W.Window,{title:'Who was there'},h(W.AvatarRow,{handles:['@noor','@teo','@imogen','@kaz'],total:131}))))));
+</script>
+</body>
+</html>

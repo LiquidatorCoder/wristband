@@ -1,0 +1,12 @@
+<!-- @dsCard group="The band" height=680 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ShareCard</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo'},h(W.ShareCard,{band:Object.assign({},{act:'Paper Lanterns',venue:'Harbour Rooms, Lisbon',date:'12 DEC',category:'music',rating:4.5,serial:'0027'},{date:'SAT 12 DEC 2026'}),note:'Cried at the second song. Would cry again.',handle:'@noor'}),h(W.ShareCard,{band:{act:'Saltwater Weekender',venue:'Pier Field, Cork',date:'AUG 14–16',category:'festival',rating:5,serial:'0019'},scene:'field',note:'Three days, one pair of socks.',handle:'@noor'})));
+</script>
+</body>
+</html>

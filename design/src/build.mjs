@@ -1,0 +1,21 @@
+import fs from 'fs';import {SPRITES,PAL,spriteSvg} from './sprites.mjs';import {tokens} from './tokens.mjs';
+const D=process.argv[2],P=D+'/project';
+const IC=['plus','close','check','search','home','calendar','clock','map','music','heart','bookmark','upload','camera','image','edit','trash','user','users','user-plus','bulletlist','notification','sliders','more-horizontal','chevron-left','chevron-right','chevron-down','arrow-left','arrow-right','external-link','download','flag','lock','message','undo','cellular-signal-3','battery-full','link'];
+const icons={};for(const n of IC){const s=fs.readFileSync(`${D}/dl/px/package/svg/${n}.svg`,'utf8');icons[n]=[...s.matchAll(/ d="([^"]+)"/g)].map(m=>m[1]).join('');
+ fs.writeFileSync(`${D}/up/${n}.svg`,s.replace(/currentColor/g,'#000000').replace('<svg ','<svg width="24" height="24" '))}
+for(const n in SPRITES)fs.writeFileSync(`${D}/up/obj-${n}.svg`,spriteSvg(n));
+icons['heart-full']=icons.heart.slice(0,icons.heart.indexOf('z')+1);fs.writeFileSync(`${D}/up/heart-full.svg`,`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="${icons['heart-full']}" fill="#000000"/></svg>`);const src=fs.readFileSync(D+'/src/bundle.src.js','utf8').replace('__ICONS__',()=>JSON.stringify(icons)).replace('__SPRITES__',()=>JSON.stringify(SPRITES)).replace('__PAL__',()=>JSON.stringify(PAL));
+const names=[...src.matchAll(/\b([A-Z]\w+): \1\b/g)].map(m=>m[1]);const all=[...new Set(names.filter(n=>/^[A-Z]/.test(n)))];const ORD='Band BandStack NightCard Slip ShareCard Pass FacePicker Stats YearGrid DitherPhoto NightPhoto StageFrame Window Sheet AppBar TabBar Dialog ListRow ScrollPane Button IconButton Segmented Toggle Checkbox Chip Field StarRating RatingBars BlockProgress Avatar AvatarRow Grille Sprite Icon'.split(' ');const hdr=ORD.filter(n=>all.includes(n));if(hdr.length!==all.length)throw Error('order '+all.filter(n=>!ORD.includes(n)));
+fs.writeFileSync(P+'/components/bundle.js',`/* @ds-bundle: ${JSON.stringify({format:4,namespace:'Wristband',components:hdr.map(name=>({name}))})} */\n`+src);
+fs.writeFileSync(P+'/tokens.json',JSON.stringify(tokens,null,1));
+let css='';const T=tokens;T.color.themes.forEach((t,i)=>{css+=(i?`[data-theme="${t.id}"]`:`:root,[data-theme="${t.id}"]`)+'{'+[...T.color.tokens,...T.shadow.tokens].map(k=>`--${k.name}:${k.value[t.id]}`).join(';')+'}\n'});
+css+=':root{'+[...T.spacing.tokens,...T.radius.tokens].map(k=>`--${k.name}:${k.value}`).join(';')+';'+Object.entries(T.type.families).map(([k,v])=>`--font-${k}:${v}`).join(';')+'}\n';
+T.type.groups.forEach(g=>g.styles.forEach(s=>css+=`.${s.name}{font:${s.fontWeight} ${s.fontSize}/${s.lineHeight} var(--font-${g.family})}\n`));
+fs.writeFileSync(D+'/tokens.test.css',css);
+const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const V=(n,t)=>T.color.tokens.find(x=>x.name===n).value[t];const cr=(a,b,t)=>{const x=lum(V(a,t)),y=lum(V(b,t));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const G=['canvas','surface','surface-sunk','content'];const pairs=[...G.map(g=>['ink',g,4.5]),...G.map(g=>['ink-muted',g,4.5]),...['canvas','surface','content'].flatMap(g=>[['accent-text',g,4.5],['danger-text',g,4.5]]),...G.map(g=>['outline',g,3]),...G.map(g=>['focus-ring',g,3]),['on-accent','accent',4.5],['on-accent','accent-light',4.5],['on-title','title',4.5],['on-title','title-active',4.5],['on-select','select',4.5],...['music','comedy','festival','theatre'].map(b=>['on-band',b,4.5]),['on-danger','danger',4.5],['on-stage','stage',4.5],['stage-glow','stage',4.5],['liked','surface-sunk',3],['led','stage',3]];
+for(const t of ['light','dark'])for(const [a,b,m] of pairs){const r=cr(a,b,t);if(r<m)console.log('FAIL',t,a,b,r.toFixed(2))}
+console.log('bands lum',['music','comedy','festival','theatre'].map(b=>b+' '+lum(V(b,'light')).toFixed(2)).join(', '));
+console.log(hdr.length,hdr.join(' '));const bj=fs.readFileSync(P+'/components/bundle.js','utf8');console.log('bad literals',/<\/script|<!--/.test(bj),bj.length);
+const used=new Set([...(fs.readFileSync(P+'/components/bundle.css','utf8')).matchAll(/var\(--([\w-]+)/g)].map(m=>m[1]));const def=new Set([...css.matchAll(/--([\w-]+):/g)].map(m=>m[1]));console.log('undefined vars',[...used].filter(u=>!def.has(u)));

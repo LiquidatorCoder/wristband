@@ -1,0 +1,1 @@
+Home and a show page, built only from the components here. Home is a stack of NightCards, two to a screen. The show page opens with the act at 32px in a StageFrame and has one accent button, "I went"; Log turns quiet.

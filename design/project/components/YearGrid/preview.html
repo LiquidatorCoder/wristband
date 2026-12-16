@@ -1,0 +1,12 @@
+<!-- @dsCard group="The band" height=270 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>YearGrid</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo wb-demo--col'},h(W.Window,{title:'2026.DSK',footer:h('span',{className:'wb-cap'},'27 nights out, 338 in')},h(W.YearGrid,{year:2026,nights:[[1,9,'music'],[1,24,'comedy'],[2,6,'music'],[2,14,'theatre'],[3,1,'music'],[3,20,'music'],[3,21,'comedy'],[4,11,'music'],[4,30,'theatre'],[5,8,'music'],[5,23,'music'],[6,5,'comedy'],[6,19,'music'],[7,3,'festival'],[7,4,'festival'],[7,25,'music'],[8,14,'festival'],[8,15,'festival'],[8,16,'festival'],[9,12,'music'],[9,26,'comedy'],[10,10,'music'],[10,17,'music'],[11,8,'music'],[11,20,'theatre'],[12,3,'comedy'],[12,12,'music']].map(function(n){return {m:n[0],d:n[1],category:n[2],act:'Night'};}).concat([{m:12,d:29,category:'music',act:'Marigold Static',going:true}])}))));
+</script>
+</body>
+</html>

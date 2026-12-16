@@ -1,0 +1,12 @@
+<!-- @dsCard group="Windows" height=420 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Sheet</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{position:'relative',height:396,maxWidth:392,background:'var(--canvas)'}},h(W.Sheet,{title:'So I went to…',onClose:function(){},footer:[h('span',{key:1,className:'wb-cap'},'Not here?'),h(W.Button,{key:2,icon:'plus'},'Add the show')]},h('div',{style:{padding:16}},h(W.Field,{variant:'box',icon:'search',value:'paper'})),h(W.ListRow,{selected:true,title:'Paper Lanterns',sub:'Harbour Rooms, Lisbon',value:'Last night',leading:h(W.Sprite,{name:'disc'})}),h(W.ListRow,{title:'Paper Tigers (matinee)',sub:'28 Nov · Kala Hall',chevron:true,leading:h(W.Sprite,{name:'mask'})}))));
+</script>
+</body>
+</html>

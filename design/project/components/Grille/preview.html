@@ -1,0 +1,12 @@
+<!-- @dsCard group="Data" height=76 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Grille</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo'},h(W.Grille,null,'SIDE B'),h(W.Grille)));
+</script>
+</body>
+</html>

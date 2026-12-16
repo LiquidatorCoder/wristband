@@ -1,0 +1,12 @@
+<!-- @dsCard group="Pictures" height=1010 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>DitherPhoto</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo wb-demo--grid'},[['music','stage','Band on stage under light beams'],['music','booth','Someone behind the decks'],['music','amps','A guitar against a wall of amplifiers'],['music','hands','Hands up under confetti'],['comedy','mic','Microphone in a spotlight'],['comedy','stool','A stool with a glass of water'],['comedy','tables','A small room with lamps on the tables'],['festival','field','Tents at sunset'],['festival','wheel','A big wheel at dusk'],['festival','mainstage','The main stage from the crowd'],['theatre','curtain','Two actors in a spotlight'],['theatre','masks','Two masks on a curtain'],['theatre','seats','The stage from the back row']].map(function(x){return h(W.DitherPhoto,{key:x[1],height:130,category:x[0],scene:x[1],seed:x[1],alt:x[2]});})));
+</script>
+</body>
+</html>

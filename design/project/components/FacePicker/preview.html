@@ -1,0 +1,12 @@
+<!-- @dsCard group="The band" height=90 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>FacePicker</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo wb-demo--col'},h(W.FacePicker,{handle:'@noor',value:0})));
+</script>
+</body>
+</html>

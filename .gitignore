@@ -1,0 +1,12 @@
+.DS_Store
+.dart_tool/
+build/
+.idea/
+*.iml
+node_modules/
+pubspec.lock
+!example/pubspec.lock
+design/project/components/Ticker/
+design/project/design-system.json
+design/src/index.mjs
+design/src/list.json

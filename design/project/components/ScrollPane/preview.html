@@ -1,0 +1,12 @@
+<!-- @dsCard group="Windows" height=230 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ScrollPane</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo wb-demo--col'},h(W.Window,{title:'Setlist',flush:true},h(W.ScrollPane,{height:160,label:'Setlist'},['Opening hours','Second song','Cardboard moon','Low tide','The long one','Leave the light','Encore'].map(function(t,i){return h(W.ListRow,{key:t,title:(i+1)+'. '+t});})))));
+</script>
+</body>
+</html>

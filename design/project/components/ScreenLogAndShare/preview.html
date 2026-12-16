@@ -1,0 +1,12 @@
+<!-- @dsCard group="Screens" height=830 width=860 page -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ScreenLogAndShare</title></head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Wristband, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'wb-demo',style:{gap:40,padding:24,justifyContent:'center'}},h(W._Phone,null,h(W.AppBar,{left:h(W.IconButton,{icon:'close',label:'Close'}),title:'Log a night',right:h(W.IconButton,{icon:'camera',label:'Add a photo'})}),h('div',{className:'wb-pad'},h(W.Slip,{band:Object.assign({},{act:'Paper Lanterns',venue:'Harbour Rooms, Lisbon',date:'12 DEC',category:'music',rating:4.5,serial:'0027'},{date:'SAT 12 DEC 2026',rating:undefined})},h('div',{className:'wb-between'},h(W.StarRating,{value:4.5,size:36,editable:true}),h('span',{className:'pixel-32'},'4.5')),h(W.Field,{variant:'area',label:'What happened',value:'Cried at the second song. Would cry again.'}),h(W.Field,{label:'With',value:'Teo, Imogen'})),h('div',null,h(W.Checkbox,{checked:true},'Show this on my profile'),h(W.Checkbox,null,'Show the real photo on its page')),h(W.Button,{variant:'primary',block:true},'Print my band'))),h(W._Phone,{time:'23:49'},h(W.AppBar,{title:'Band 0027',right:h(W.IconButton,{icon:'close',label:'Close'})}),h('div',{style:{padding:'16px 0 0'}},h('div',{style:{transform:'scale(.76)',transformOrigin:'50% 0',height:494,display:'grid',justifyContent:'center'}},h(W.ShareCard,{scene:'hands',band:Object.assign({},{act:'Paper Lanterns',venue:'Harbour Rooms, Lisbon',date:'12 DEC',category:'music',rating:4.5,serial:'0027'},{date:'SAT 12 DEC 2026'}),note:'Cried at the second song. Would cry again.',handle:'@noor'}))),h('div',{className:'wb-pad',style:{gap:12}},h(W.Button,{variant:'primary',icon:'upload',block:true},'Share to Story'),h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}},h(W.Button,{icon:'download'},'Save image'),h(W.Button,null,'Done'))))));
+</script>
+</body>
+</html>
