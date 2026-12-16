@@ -2,11 +2,11 @@
 
 A small late-nineties desktop for Flutter, in cream and lavender, with collectable wristbands as the only loud thing on it. 34 components, two modes, three pixel-friendly fonts, and every dot on a whole physical pixel.
 
-![Three screens by day: a feed of nights, a show page and a year of nights](docs/images/screens-day.png)
+![Three screens by day: a feed of nights, a show page and a year of nights](screenshots/screens-day.png)
 
-![Three screens by night: explore, a profile and logging a night](docs/images/screens-night.png)
+![Three screens by night: explore, a profile and logging a night](screenshots/screens-night.png)
 
-![Wristbands, buttons, chips, stars and pixel objects](docs/images/components.png)
+![Wristbands, buttons, chips, stars and pixel objects](screenshots/components.png)
 
 ## Install
 

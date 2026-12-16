@@ -8,8 +8,7 @@ pubspec.lock
 
 # Reference material and tools of this repo, not part of the package.
 /design/
-/docs/brief.md
-/docs/parity.md
+/docs/
 /tool/
 /test/
 /example/test/

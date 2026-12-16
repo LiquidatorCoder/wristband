@@ -29,9 +29,9 @@ dev_dependencies:
 
 screenshots:
   - description: Three screens by day
-    path: docs/images/screens-day.png
+    path: screenshots/screens-day.png
   - description: Three screens by night
-    path: docs/images/screens-night.png
+    path: screenshots/screens-night.png
 
 flutter:
   licenses:
