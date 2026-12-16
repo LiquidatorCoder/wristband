@@ -54,6 +54,13 @@ class WbLines {
       right = null,
       bottom = line;
 
+  /// A line on the side where reading starts.
+  const WbLines.start(WbLine line, TextDirection direction)
+    : left = direction == TextDirection.ltr ? line : null,
+      top = null,
+      right = direction == TextDirection.rtl ? line : null,
+      bottom = null;
+
   /// The left side.
   final WbLine? left;
 

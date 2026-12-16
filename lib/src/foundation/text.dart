@@ -467,7 +467,7 @@ class RenderWbText extends RenderBox {
     _setter.dispose();
     final same = setter.sameShape(_setter);
     _setter = setter;
-    if (same) {
+    if (same && hasSize) {
       _setter.lay(constraints.maxWidth);
       markNeedsPaint();
     } else {

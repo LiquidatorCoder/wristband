@@ -31,7 +31,7 @@ class RenderHitSlopRegion extends RenderProxyBox {
     var bestDistance = double.infinity;
     var bestLocal = Offset.zero;
     for (final t in _targets) {
-      if (!t.attached || !t.hasSize) continue;
+      if (!t.attached || !t.hasSize || t.size.isEmpty) continue;
       final local = MatrixUtils.transformPoint(
         Matrix4.tryInvert(t.getTransformTo(this)) ?? Matrix4.zero(),
         position,

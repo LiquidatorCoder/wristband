@@ -3,7 +3,7 @@
 library;
 
 export 'src/components/art.dart' hide spokenImage;
-export 'src/components/band.dart' show WbBand, WbBandData;
+export 'src/components/band.dart' show WbBand, WbBandData, WbBandInks;
 export 'src/components/button.dart' hide keyStyle;
 export 'src/components/controls.dart';
 export 'src/components/data.dart';
@@ -16,7 +16,7 @@ export 'src/components/pictures.dart';
 export 'src/components/share_card.dart';
 export 'src/components/window.dart';
 export 'src/foundation/box.dart' show WbBox, WbBoxStyle, WbLine, WbLines;
-export 'src/foundation/snapped_scroll.dart';
+export 'src/foundation/snapped_scroll.dart' show WbScrollController;
 export 'src/foundation/text.dart' show WbText, WbWrap;
 export 'src/theme/theme.dart' show WbInkScope, WbMode, WbTheme;
 export 'src/theme/tokens.dart';

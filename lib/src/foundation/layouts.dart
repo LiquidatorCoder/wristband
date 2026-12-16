@@ -80,27 +80,32 @@ class TitleStrip extends MultiChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderStrip(gap, _leading, _trailing);
+      _RenderStrip(gap, _leading, _trailing, rtlOf(context));
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
     final r = renderObject as _RenderStrip;
-    if (r.gap == gap && r.leading == _leading && r.trailing == _trailing) {
+    final rtl = rtlOf(context);
+    if (r.gap == gap &&
+        r.leading == _leading &&
+        r.trailing == _trailing &&
+        r.rtl == rtl) {
       return;
     }
     r
       ..gap = gap
       ..leading = _leading
       ..trailing = _trailing
+      ..rtl = rtl
       ..markNeedsLayout();
   }
 }
 
 class _RenderStrip extends _RenderMany {
-  _RenderStrip(this.gap, this.leading, this.trailing);
+  _RenderStrip(this.gap, this.leading, this.trailing, this.rtl);
 
   double gap;
-  bool leading, trailing;
+  bool leading, trailing, rtl;
 
   static const double _least = 12;
 
@@ -163,21 +168,125 @@ class _RenderStrip extends _RenderMany {
       math.max(math.max(sa.height, sb.height), math.max(st.height, sg.height)),
     );
     if (put) {
-      double mid(Size s) => (height - s.height) / 2;
+      void at(RenderBox child, double x, Size s) => place(
+        child,
+        Offset(rtl ? width - x - s.width : x, (height - s.height) / 2),
+      );
       var x = 0.0;
       if (a != null) {
-        place(a, Offset(0, mid(sa)));
+        at(a, 0, sa);
         x = sa.width + gap;
       }
-      place(g1, Offset(x, mid(sg)));
+      at(g1, x, sg);
       x += groove + gap;
-      place(title, Offset(x, mid(st)));
+      at(title, x, st);
       x += st.width + gap;
-      place(g2, Offset(x, mid(sg)));
+      at(g2, x, sg);
       x += groove + gap;
-      if (b != null) place(b, Offset(x, mid(sb)));
+      if (b != null) at(b, x, sb);
     }
     return Size(constraints.constrainWidth(width), height);
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _run(constraints, ChildLayoutHelper.dryLayoutChild);
+
+  @override
+  void performLayout() =>
+      size = _run(constraints, ChildLayoutHelper.layoutChild, put: true);
+}
+
+/// Whether [context] reads from right to left.
+bool rtlOf(BuildContext context) =>
+    Directionality.maybeOf(context) == TextDirection.rtl;
+
+/// Two things side by side: one as wide as it likes up to half of the room,
+/// the other in what is left.
+class NaturalAndRest extends MultiChildRenderObjectWidget {
+  /// Gives [end] its natural width and [start] the rest, or the other way
+  /// around when [naturalStart].
+  NaturalAndRest({
+    required Widget start,
+    required Widget end,
+    this.naturalStart = false,
+    this.atBottom = false,
+    this.gap = 0,
+    super.key,
+  }) : super(children: [start, end]);
+
+  /// Which of the two is measured first.
+  final bool naturalStart;
+
+  /// Lines them up at the bottom instead of the middle.
+  final bool atBottom;
+
+  /// The space between them.
+  final double gap;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderNatural(naturalStart, atBottom, gap, rtlOf(context));
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderNatural)
+        ..naturalStart = naturalStart
+        ..atBottom = atBottom
+        ..gap = gap
+        ..rtl = rtlOf(context)
+        ..markNeedsLayout();
+}
+
+class _RenderNatural extends _RenderMany {
+  _RenderNatural(this.naturalStart, this.atBottom, this.gap, this.rtl);
+
+  bool naturalStart, atBottom, rtl;
+  double gap;
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      firstChild!.getMinIntrinsicWidth(double.infinity) +
+      gap +
+      lastChild!.getMinIntrinsicWidth(double.infinity);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      firstChild!.getMaxIntrinsicWidth(double.infinity) +
+      gap +
+      lastChild!.getMaxIntrinsicWidth(double.infinity);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      getDryLayout(BoxConstraints(maxWidth: width)).height;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      computeMinIntrinsicHeight(width);
+
+  Size _run(BoxConstraints constraints, ChildLayouter lay, {bool put = false}) {
+    final a = firstChild!, b = lastChild!;
+    final width = constraints.hasBoundedWidth
+        ? constraints.maxWidth
+        : computeMaxIntrinsicWidth(double.infinity);
+    final room = math.max(0.0, width - gap);
+    final most = constraints.hasBoundedWidth ? room / 2 : double.infinity;
+    final natural = lay(naturalStart ? a : b, BoxConstraints(maxWidth: most));
+    final rest = lay(
+      naturalStart ? b : a,
+      BoxConstraints.tightFor(width: math.max(0, room - natural.width)),
+    );
+    final (sa, sb) = naturalStart ? (natural, rest) : (rest, natural);
+    final size = constraints.constrain(
+      Size(width, math.max(sa.height, sb.height)),
+    );
+    if (put) {
+      double down(Size s) => (size.height - s.height) / (atBottom ? 1 : 2);
+      final xb = width - sb.width;
+      place(a, Offset(rtl ? width - sa.width : 0, down(sa)));
+      place(b, Offset(rtl ? 0 : xb, down(sb)));
+    }
+    return size;
   }
 
   @override

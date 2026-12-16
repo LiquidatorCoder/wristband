@@ -21,7 +21,8 @@ import 'dither_photo.dart';
 /// their photo in dots, and the band strapped across it and stuck to itself.
 ///
 /// The ground is the colour of the night. Its text does not follow the phone's
-/// text size. Give it a `GlobalKey<WbShareCardState>` and call
+/// text size, and it does not mirror. In a smaller space the whole card is
+/// shown smaller. Give it a `GlobalKey<WbShareCardState>` and call
 /// [WbShareCardState.toPng] to export it.
 class WbShareCard extends StatefulWidget {
   /// A card for [band].
@@ -35,6 +36,7 @@ class WbShareCard extends StatefulWidget {
     this.photoAlt = 'Dithered photo from the night',
     this.phrase = 'So I went to',
     this.mark = 'wristband',
+    this.spokenRating = WbStarRating.inWords,
     super.key,
   });
 
@@ -67,6 +69,9 @@ class WbShareCard extends StatefulWidget {
 
   /// The name at the bottom.
   final String mark;
+
+  /// Turns the rating into the words a screen reader says.
+  final String Function(double value) spokenRating;
 
   @override
   State<WbShareCard> createState() => WbShareCardState();
@@ -118,7 +123,17 @@ class WbShareCardState extends State<WbShareCard> {
         textScaler: TextScaler.noScaling,
         devicePixelRatio: _exports > 0 ? 3 : media.devicePixelRatio,
       ),
-      child: PixelRoot(key: _root, active: _exports > 0, child: _card(context)),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: PixelRoot(
+            key: _root,
+            active: _exports > 0,
+            child: _card(context),
+          ),
+        ),
+      ),
     );
   }
 
@@ -196,6 +211,7 @@ class WbShareCardState extends State<WbShareCard> {
                   alignment: AlignmentDirectional.centerStart,
                   child: WbStarRating(
                     value: rating,
+                    spoken: w.spokenRating,
                     size: 36,
                     inks: (black, const Color(0xFFFFFFFF), ground),
                   ),
@@ -234,7 +250,7 @@ class WbShareCardState extends State<WbShareCard> {
           child: WbBand(
             widget.band.withoutRating(),
             large: true,
-            inks: BandInks(
+            inks: WbBandInks(
               face: WbInk.onStage,
               line: WbInk.onBand,
               hole: ground,

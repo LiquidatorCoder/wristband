@@ -106,6 +106,7 @@ The [example](example/) shows all of them, with twelve whole screens.
 - **Letters.** ChiKareGo2 has Western European letters only. A text with a letter it lacks is set in Departure Mono as a whole, and if that lacks it too, in the phone's own font.
 - **Large text.** Text follows the phone's text size. Only the text printed on the share card, the serial on a band's edge and the words on a switch stay as they are.
 - **Words.** Every word a component shows or speaks can be changed with a parameter, except the names of the four categories.
+- **Right to left.** Layouts mirror. Bands, stars, switches, segmented keys and the share card are drawn like printed objects and stay as they are.
 - **Touch, keyboard, speech.** Touch areas are at least 44 by 44 under a `WbTheme`. Every control works with a keyboard and has a spoken label.
 
 ## Credits

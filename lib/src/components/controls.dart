@@ -219,7 +219,10 @@ class WbToggle extends StatelessWidget {
                     ),
                   ),
                   padding: const EdgeInsets.all(2),
-                  child: Row(children: value ? [led, cap] : [cap, led]),
+                  child: Row(
+                    textDirection: TextDirection.ltr,
+                    children: value ? [led, cap] : [cap, led],
+                  ),
                 ),
               ),
               if (!hideLabel) ...[
@@ -348,55 +351,62 @@ class WbChip extends StatelessWidget {
   /// Whether it is chosen.
   final bool selected;
 
-  /// Called when pressed.
+  /// Called when pressed. Null makes the chip a plain tag.
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = WbTheme.of(context);
-    return Pressable(
-      onTap: onTap,
-      semantics: SemanticsProperties(button: true, selected: selected),
-      builder: (context, down, focused) => Sunk(
-        down: selected || down,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 36),
-          child: WbBox(
-            style: WbBoxStyle(
-              color: selected ? c.select : c.content,
-              lines: WbLines.all(WbLine(c.outline)),
-              radius: const BorderRadius.all(Radius.circular(WbRadius.control)),
-              shadows: selected || down ? const [] : c.edge,
-              focusRing: focused ? c.focusRing : null,
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: WbSpace.s3),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (category != null) ...[
-                  SizedBox.square(
-                    dimension: 12,
-                    child: WbBox(
-                      style: WbBoxStyle(
-                        color: category!.color,
-                        lines: const WbLines.all(WbLine(WbInk.onBand)),
-                      ),
+    Widget chip(bool down, bool focused) => Sunk(
+      down: selected || down,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 36),
+        child: WbBox(
+          style: WbBoxStyle(
+            color: selected ? c.select : c.content,
+            lines: WbLines.all(WbLine(c.outline)),
+            radius: const BorderRadius.all(Radius.circular(WbRadius.control)),
+            shadows: selected || down ? const [] : c.edge,
+            focusRing: focused ? c.focusRing : null,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: WbSpace.s3),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (category != null) ...[
+                SizedBox.square(
+                  dimension: 12,
+                  child: WbBox(
+                    style: WbBoxStyle(
+                      color: category!.color,
+                      lines: const WbLines.all(WbLine(WbInk.onBand)),
                     ),
                   ),
-                  const SizedBox(width: WbSpace.s2),
-                ],
-                Flexible(
-                  child: WbText(
-                    label ?? category!.word,
-                    type: WbType.label14,
-                    color: selected ? c.onSelect : c.ink,
-                  ),
                 ),
+                const SizedBox(width: WbSpace.s2),
               ],
-            ),
+              Flexible(
+                child: WbText(
+                  label ?? category!.word,
+                  type: WbType.label14,
+                  color: selected ? c.onSelect : c.ink,
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
+    return onTap == null
+        ? Semantics(
+            container: true,
+            selected: selected ? true : null,
+            child: chip(false, false),
+          )
+        : Pressable(
+            onTap: onTap,
+            semantics: SemanticsProperties(button: true, selected: selected),
+            builder: (context, down, focused) => chip(down, focused),
+          );
   }
 }

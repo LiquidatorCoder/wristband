@@ -1,3 +1,5 @@
+import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,10 +48,20 @@ void main() {
 
   testWidgets('a button without onPressed does nothing', (tester) async {
     await pumpPlain(tester, const WbButton('Log', onPressed: null));
-    await tester.tap(find.byType(WbButton));
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    expect(tester.takeException(), isNull);
+    final handle = tester.ensureSemantics();
+    final text = find.byType(WbText);
+    final rest = tester.getTopLeft(text);
+    final finger = await tester.startGesture(tester.getCenter(text));
+    await tester.pump();
+    expect(tester.getTopLeft(text), rest);
+    await finger.up();
+    await tester.pump();
+    final data = tester
+        .getSemantics(find.bySemanticsLabel('Log'))
+        .getSemanticsData();
+    expect(data.flagsCollection.isEnabled, Tristate.isFalse);
+    expect(data.hasAction(SemanticsAction.tap), isFalse);
+    handle.dispose();
   });
 
   testWidgets('the small close button takes touches 22px from its centre', (
@@ -226,8 +238,20 @@ void main() {
         ),
       ),
     );
+    void chosen(String label, CheckedState state) {
+      final data = tester
+          .getSemantics(find.bySemanticsLabel(label))
+          .getSemanticsData();
+      expect(data.flagsCollection.isInMutuallyExclusiveGroup, isTrue);
+      expect(data.flagsCollection.isChecked, state, reason: label);
+    }
+
+    chosen('Year', CheckedState.isTrue);
+    chosen('Month', CheckedState.isFalse);
     await tester.tap(find.bySemanticsLabel('Month'));
     await tester.pump();
+    chosen('Year', CheckedState.isFalse);
+    chosen('Month', CheckedState.isTrue);
     expect(
       tester.state<KeepState<String>>(find.byType(Keep<String>)).value,
       'month',

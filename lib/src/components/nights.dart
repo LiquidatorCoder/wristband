@@ -276,7 +276,9 @@ class WbNightCard extends StatelessWidget {
                 ),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(left: WbSpace.s1),
+                    padding: const EdgeInsetsDirectional.only(
+                      start: WbSpace.s1,
+                    ),
                     child: MergeSemantics(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,

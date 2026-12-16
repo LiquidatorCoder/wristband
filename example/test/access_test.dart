@@ -8,33 +8,37 @@ import 'package:wristband_example/src/items.dart';
 
 import 'fonts.dart';
 
-Widget _stage(WidgetTester tester, GalleryItem item, {double text = 1}) =>
-    MediaQuery(
-      data: MediaQueryData.fromView(tester.view)
-          .copyWith(textScaler: TextScaler.linear(text)),
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: WbTheme(
-          mode: WbMode.day,
-          child: Overlay(
-            initialEntries: [
-              OverlayEntry(
-                builder: (_) => FocusScope(
-                  autofocus: true,
-                  child: SingleChildScrollView(
-                    child: Align(
-                      alignment: Alignment.topLeft,
-                      heightFactor: 1,
-                      child: Builder(builder: item.build),
-                    ),
-                  ),
+Widget _stage(
+  WidgetTester tester,
+  GalleryItem item, {
+  double text = 1,
+  TextDirection direction = TextDirection.ltr,
+}) => MediaQuery(
+  data: MediaQueryData.fromView(tester.view)
+      .copyWith(textScaler: TextScaler.linear(text)),
+  child: Directionality(
+    textDirection: direction,
+    child: WbTheme(
+      mode: WbMode.day,
+      child: Overlay(
+        initialEntries: [
+          OverlayEntry(
+            builder: (_) => FocusScope(
+              autofocus: true,
+              child: SingleChildScrollView(
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  heightFactor: 1,
+                  child: Builder(builder: item.build),
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
-    );
+    ),
+  ),
+);
 
 void main() {
   setUpAll(loadFonts);
@@ -51,6 +55,18 @@ void main() {
           expect(tester.takeException(), isNull);
         });
       }
+
+      testWidgets('fits from right to left', (tester) async {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = const Size(360, 3000);
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          _stage(tester, item, direction: TextDirection.rtl),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull);
+      });
 
       testWidgets('has big enough, labelled, keyboard-ready controls', (
         tester,

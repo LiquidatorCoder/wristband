@@ -10,7 +10,7 @@ Every component and every screen is drawn by Flutter 3.50.1 at 1x, 2x and 3x, by
 - **Day and Night columns**: the share of the whole picture that differs outside the letters by any amount, even one step of 255. In brackets is the largest difference of one colour channel, out of 255. "exact" means that no pixel outside the letters differs.
 - **Letter edges**: the share of all pixels that differ inside the boxes of the texts. These are the soft edge pixels of letters, which Flutter and Chrome draw differently. The brief allows them.
 
-No threshold was raised to make an item pass. The test has no tolerance of its own: it fails when a text moves, or when an item differs in more pixels or by a larger step than the numbers recorded in `example/test/parity_baseline.json`, which are the numbers below.
+No threshold was raised to make an item pass. The test has no tolerance of its own: it fails when a text moves, or when an item differs in more pixels or by a larger step than the numbers recorded in `example/test/parity_baseline.json`, which are the numbers below. Inside the letters it also limits the strongly different pixels, so a missing text or a wrong colour or face fails too.
 
 ## Components
 

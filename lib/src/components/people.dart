@@ -122,7 +122,7 @@ class WbAvatarRow extends StatelessWidget {
           ),
           if (more > 0)
             Padding(
-              padding: const EdgeInsets.only(left: WbSpace.s2 - 1),
+              padding: const EdgeInsetsDirectional.only(start: WbSpace.s2 - 1),
               child: WbText('+$more', type: WbType.label14),
             ),
         ],

@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../foundation/box.dart';
+import '../foundation/hit_slop.dart';
+import '../foundation/layouts.dart';
 import '../foundation/patterns.dart';
 import '../foundation/snapped_scroll.dart';
 import '../foundation/text.dart';
@@ -82,6 +84,7 @@ class WbTabBar extends StatelessWidget {
           10,
         ) /
         10;
+    final direction = Directionality.of(context);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 68),
       child: WbBox(
@@ -123,7 +126,9 @@ class WbTabBar extends StatelessWidget {
               for (final t in tabs) Expanded(child: _tab(c, t, t.id == active)),
               if (clock != null && scale <= 1.3)
                 WbBox(
-                  style: WbBoxStyle(lines: WbLines(left: WbLine(c.outline))),
+                  style: WbBoxStyle(
+                    lines: WbLines.start(WbLine(c.outline), direction),
+                  ),
                   padding: const EdgeInsets.symmetric(horizontal: WbSpace.s3),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -149,7 +154,7 @@ class WbTabBar extends StatelessWidget {
       return WbBox(
         style: WbBoxStyle(
           color: sunk ? c.surfaceSunk : c.surface,
-          lines: WbLines(left: WbLine(c.outline)),
+          lines: WbLines.start(WbLine(c.outline), Directionality.of(context)),
           shadows: sunk ? c.sunk : [WbShadow(c.bevelLight, 2, 2, inset: true)],
           focusRing: focused ? c.focusRing : null,
           focusGap: -6,
@@ -212,6 +217,20 @@ class WbListRow extends StatelessWidget {
     final c = WbTheme.of(context);
     Widget row(bool down, bool focused) {
       final ink = selected ? c.onSelect : c.ink;
+      final words = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          WbText(title, type: WbType.pixel16, maxLines: 1),
+          if (sub != null)
+            WbText(
+              sub!,
+              type: WbType.label14,
+              color: selected ? ink : c.inkMuted,
+              maxLines: 1,
+            ),
+        ],
+      );
       return ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: WbBox(
@@ -238,27 +257,22 @@ class WbListRow extends StatelessWidget {
               children: [
                 ?leading,
                 Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      WbText(title, type: WbType.pixel16, maxLines: 1),
-                      if (sub != null)
-                        WbText(
-                          sub!,
-                          type: WbType.label14,
-                          color: selected ? ink : c.inkMuted,
-                          maxLines: 1,
+                  child: value == null
+                      ? words
+                      : NaturalAndRest(
+                          gap: WbSpace.s3,
+                          start: words,
+                          end: WbText(
+                            value!,
+                            type: WbType.pixel16,
+                            maxLines: 1,
+                          ),
                         ),
-                    ],
-                  ),
                 ),
-                if (value != null)
-                  Flexible(
-                    flex: 0,
-                    child: WbText(value!, type: WbType.pixel16, maxLines: 1),
+                if (chevron)
+                  WbIcon(
+                    rtlOf(context) ? WbIcons.chevronLeft : WbIcons.chevronRight,
                   ),
-                if (chevron) const WbIcon(WbIcons.chevronRight),
               ],
             ),
           ),
@@ -405,7 +419,10 @@ class _WbScrollPaneState extends State<WbScrollPane> {
               child: WbBox(
                 style: WbBoxStyle(
                   color: c.surfaceSunk,
-                  lines: WbLines(left: WbLine(c.outline)),
+                  lines: WbLines.start(
+                    WbLine(c.outline),
+                    Directionality.of(context),
+                  ),
                 ),
                 child: Column(
                   children: [
@@ -422,25 +439,28 @@ class _WbScrollPaneState extends State<WbScrollPane> {
     );
   }
 
-  Widget _arrow(WbColors c, String sign, double by) => GestureDetector(
-    onTap: () => _by(by),
-    child: SizedBox(
-      width: double.infinity,
-      height: 20,
-      child: WbBox(
-        style: WbBoxStyle(
-          color: c.surface,
-          shadows: [
-            WbShadow(c.bevelLight, 1, 1, inset: true),
-            WbShadow(c.bevelShade, -1, -1, inset: true),
-          ],
-        ),
-        child: MediaQuery.withNoTextScaling(
-          child: Center(
-            child: WbText(
-              sign,
-              type: const WbType(WbTypeface.label, 8, 20),
-              color: c.ink,
+  Widget _arrow(WbColors c, String sign, double by) => HitSlop(
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _by(by),
+      child: SizedBox(
+        width: double.infinity,
+        height: 20,
+        child: WbBox(
+          style: WbBoxStyle(
+            color: c.surface,
+            shadows: [
+              WbShadow(c.bevelLight, 1, 1, inset: true),
+              WbShadow(c.bevelShade, -1, -1, inset: true),
+            ],
+          ),
+          child: MediaQuery.withNoTextScaling(
+            child: Center(
+              child: WbText(
+                sign,
+                type: const WbType(WbTypeface.label, 8, 20),
+                color: c.ink,
+              ),
             ),
           ),
         ),
@@ -457,23 +477,29 @@ class _WbScrollPaneState extends State<WbScrollPane> {
       builder: (context, box) => ListenableBuilder(
         listenable: _scroll,
         builder: (context, _) {
-          var top = 0.0, share = 1.0, all = box.maxHeight;
+          final room = box.maxHeight;
+          var top = 0.0, height = room, most = 0.0;
           if (_scroll.hasClients && _scroll.position.hasContentDimensions) {
             final p = _scroll.position;
-            all = p.viewportDimension + p.maxScrollExtent;
-            top = p.pixels.clamp(0, p.maxScrollExtent) / all;
-            share = math.min(1, p.viewportDimension / all);
+            most = p.maxScrollExtent;
+            final share = p.viewportDimension / (p.viewportDimension + most);
+            // Long lists keep a thumb that can still be held.
+            height = math.max(math.min(24, room), share * room);
+            if (most > 0) {
+              top = p.pixels.clamp(0, most) / most * (room - height);
+            }
           }
           return Stack(
             children: [
               Positioned(
                 left: 0,
                 right: 0,
-                top: top * box.maxHeight,
-                height: share * box.maxHeight,
+                top: top,
+                height: height,
                 child: GestureDetector(
-                  onVerticalDragUpdate: (d) =>
-                      _by(d.delta.dy * all / box.maxHeight),
+                  onVerticalDragUpdate: (d) {
+                    if (room > height) _by(d.delta.dy * most / (room - height));
+                  },
                   child: WbBox(
                     style: WbBoxStyle(
                       color: WbCategory.comedy.color,

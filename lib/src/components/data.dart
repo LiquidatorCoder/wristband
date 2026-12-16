@@ -147,6 +147,8 @@ class _WbStarRatingState extends State<WbStarRating> {
         focusRing: _ring ? c.focusRing : null,
       ),
       child: Row(
+        // A drawing that fills up from the left.
+        textDirection: TextDirection.ltr,
         mainAxisSize: MainAxisSize.min,
         spacing: edit ? 0 : 2,
         children: [
@@ -244,89 +246,81 @@ class WbRatingBars extends StatelessWidget {
       image: true,
       label: semanticsLabel ?? '$average average from $total $ratingsWord',
       excludeSemantics: true,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Flexible(
-            flex: 0,
-            child: Padding(
-              padding: EdgeInsets.only(bottom: _footHeight(context)),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  WbText(average, type: WbType.pixel48, color: c.ink),
-                  WbText(
-                    '$total $ratingsWord',
-                    type: WbType.label14.withLineHeight(20),
-                    color: c.inkMuted,
-                  ),
-                ],
+      child: NaturalAndRest(
+        naturalStart: true,
+        atBottom: true,
+        gap: WbSpace.s4,
+        start: Padding(
+          padding: EdgeInsets.only(bottom: _footHeight(context)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              WbText(average, type: WbType.pixel48, color: c.ink),
+              WbText(
+                '$total $ratingsWord',
+                type: WbType.label14.withLineHeight(20),
+                color: c.inkMuted,
               ),
-            ),
+            ],
           ),
-          const SizedBox(width: WbSpace.s4),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  height: 72,
-                  child: WbBox(
-                    style: WbBoxStyle(
-                      lines: WbLines(bottom: WbLine(c.outline)),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      spacing: 2,
-                      children: [
-                        for (final n in counts)
-                          Expanded(
-                            child: SizedBox(
-                              height: most == 0
-                                  ? 4
-                                  : math.max(4, roundHalfUp(n / most * 16) * 4),
-                              child: WbBox(
-                                style: WbBoxStyle(
-                                  color: n == most ? c.accent : c.accentLight,
-                                  lines: WbLines(
-                                    left: WbLine(c.outline),
-                                    top: WbLine(c.outline),
-                                    right: WbLine(c.outline),
-                                  ),
-                                ),
+        ),
+        end: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: 72,
+              child: WbBox(
+                style: WbBoxStyle(lines: WbLines(bottom: WbLine(c.outline))),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: 2,
+                  children: [
+                    for (final n in counts)
+                      Expanded(
+                        child: SizedBox(
+                          height: most == 0
+                              ? 4
+                              : math.max(4, roundHalfUp(n / most * 16) * 4),
+                          child: WbBox(
+                            style: WbBoxStyle(
+                              color: n == most ? c.accent : c.accentLight,
+                              lines: WbLines(
+                                left: WbLine(c.outline),
+                                top: WbLine(c.outline),
+                                right: WbLine(c.outline),
                               ),
                             ),
                           ),
-                      ],
-                    ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: WbSpace.s1),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: WbText(
+                    lowLabel,
+                    type: WbType.label11,
+                    color: c.inkMuted,
+                    maxLines: 1,
                   ),
                 ),
-                const SizedBox(height: WbSpace.s1),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: WbText(
-                        lowLabel,
-                        type: WbType.label11,
-                        color: c.inkMuted,
-                        maxLines: 1,
-                      ),
-                    ),
-                    WbText(
-                      highLabel,
-                      type: WbType.label11,
-                      color: c.inkMuted,
-                      maxLines: 1,
-                    ),
-                  ],
+                WbText(
+                  highLabel,
+                  type: WbType.label11,
+                  color: c.inkMuted,
+                  maxLines: 1,
                 ),
               ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -373,8 +367,10 @@ class _WbBlockProgressState extends State<WbBlockProgress> {
   late int _shown = _wanted;
   Timer? _timer;
 
-  int get _wanted =>
-      roundHalfUp(widget.blocks * widget.value).clamp(0, widget.blocks);
+  double get _share =>
+      widget.value.isNaN ? 0 : widget.value.clamp(0.0, 1.0).toDouble();
+
+  int get _wanted => roundHalfUp(widget.blocks * _share);
 
   @override
   void didUpdateWidget(WbBlockProgress old) {
@@ -404,7 +400,7 @@ class _WbBlockProgressState extends State<WbBlockProgress> {
     return Semantics(
       container: true,
       label: widget.label,
-      value: '${roundHalfUp(widget.value * 100)}%',
+      value: '${roundHalfUp(_share * 100)}%',
       excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,

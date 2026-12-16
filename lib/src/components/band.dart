@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundation/box.dart';
+import '../foundation/layouts.dart';
 import '../foundation/patterns.dart';
 import '../foundation/text.dart';
 import '../foundation/upright.dart';
@@ -22,6 +23,7 @@ class WbBandData {
     this.rating,
     this.going = false,
     this.goingWord = 'Going',
+    this.semanticsLabel,
   });
 
   /// Who was on.
@@ -49,6 +51,10 @@ class WbBandData {
   /// The word on the band, in capitals, while the night is still to come.
   final String goingWord;
 
+  /// What a screen reader says for the whole band. Null reads out its parts in
+  /// English.
+  final String? semanticsLabel;
+
   /// The same band with some parts changed.
   WbBandData copyWith({
     String? act,
@@ -59,6 +65,7 @@ class WbBandData {
     double? rating,
     bool? going,
     String? goingWord,
+    String? semanticsLabel,
   }) => WbBandData(
     act: act ?? this.act,
     venue: venue ?? this.venue,
@@ -68,6 +75,7 @@ class WbBandData {
     rating: rating ?? this.rating,
     going: going ?? this.going,
     goingWord: goingWord ?? this.goingWord,
+    semanticsLabel: semanticsLabel ?? this.semanticsLabel,
   );
 
   /// The same band before it has been rated.
@@ -79,18 +87,21 @@ class WbBandData {
     serial: serial,
     going: going,
     goingWord: goingWord,
+    semanticsLabel: semanticsLabel,
   );
 
   /// What a screen reader says.
-  String get spoken => [
-    act,
-    venue,
-    date,
-    category.word,
-    if (going) goingWord,
-    if (rating != null && rating != 0)
-      '${rating!.toStringAsFixed(rating! % 1 == 0 ? 0 : 1)} of 5 stars',
-  ].join(', ');
+  String get spoken =>
+      semanticsLabel ??
+      [
+        act,
+        venue,
+        date,
+        category.word,
+        if (going) goingWord,
+        if (rating != null && rating != 0)
+          '${rating!.toStringAsFixed(rating! % 1 == 0 ? 0 : 1)} of 5 stars',
+      ].join(', ');
 
   @override
   bool operator ==(Object other) =>
@@ -102,7 +113,8 @@ class WbBandData {
       other.serial == serial &&
       other.rating == rating &&
       other.going == going &&
-      other.goingWord == goingWord;
+      other.goingWord == goingWord &&
+      other.semanticsLabel == semanticsLabel;
 
   @override
   int get hashCode =>
@@ -111,9 +123,9 @@ class WbBandData {
 
 /// The inks of a band, for when it is not printed on its own colour.
 @immutable
-class BandInks {
+class WbBandInks {
   /// Overrides some of the inks.
-  const BandInks({this.face, this.line, this.hole, this.trailing = 8});
+  const WbBandInks({this.face, this.line, this.hole, this.trailing = 8});
 
   /// The band itself.
   final Color? face;
@@ -139,8 +151,7 @@ class WbBand extends StatelessWidget {
     this.large = false,
     this.onTap,
     this.flat = false,
-    this.inks = const BandInks(),
-    this.semanticsLabel,
+    this.inks = const WbBandInks(),
     super.key,
   });
 
@@ -157,10 +168,7 @@ class WbBand extends StatelessWidget {
   final bool flat;
 
   /// Other inks, for the share card.
-  final BandInks inks;
-
-  /// What a screen reader says instead of [WbBandData.spoken].
-  final String? semanticsLabel;
+  final WbBandInks inks;
 
   @override
   Widget build(BuildContext context) {
@@ -178,46 +186,54 @@ class WbBand extends StatelessWidget {
       children: [
         const SizedBox(width: 32),
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                WbText(d.act, type: name, color: ink, maxLines: 2),
-                SizedBox(height: large ? 8 : 2),
-                WbText(d.venue, type: WbType.label11, color: ink, maxLines: 1),
-                WbText(
-                  large ? d.date : '${d.date} · ${d.category.word}',
-                  type: WbType.label11,
-                  color: ink,
-                  maxLines: 1,
-                ),
-              ],
+          child: NaturalAndRest(
+            start: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  WbText(d.act, type: name, color: ink, maxLines: 2),
+                  SizedBox(height: large ? 8 : 2),
+                  WbText(
+                    d.venue,
+                    type: WbType.label11,
+                    color: ink,
+                    maxLines: 1,
+                  ),
+                  WbText(
+                    large ? d.date : '${d.date} · ${d.category.word}',
+                    type: WbType.label11,
+                    color: ink,
+                    maxLines: 1,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.only(left: 8, right: inks.trailing),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              if (d.going)
-                WbText(
-                  d.goingWord.toUpperCase(),
-                  type: WbType.pixel16,
-                  color: ink,
-                )
-              else if (d.rating != null && d.rating != 0)
-                WbText(
-                  d.rating!.toStringAsFixed(1),
-                  type: WbType.pixel16,
-                  color: ink,
-                ),
-              if (large)
-                WbText(d.category.word, type: WbType.label11, color: ink),
-            ],
+            end: Padding(
+              padding: EdgeInsets.only(left: 8, right: inks.trailing),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (d.going)
+                    WbText(
+                      d.goingWord.toUpperCase(),
+                      type: WbType.pixel16,
+                      color: ink,
+                      align: TextAlign.end,
+                    )
+                  else if (d.rating != null && d.rating != 0)
+                    WbText(
+                      d.rating!.toStringAsFixed(1),
+                      type: WbType.pixel16,
+                      color: ink,
+                    ),
+                  if (large)
+                    WbText(d.category.word, type: WbType.label11, color: ink),
+                ],
+              ),
+            ),
           ),
         ),
         const SizedBox(width: 24),
@@ -285,18 +301,20 @@ class WbBand extends StatelessWidget {
         ],
       ),
     );
+    Widget printed(bool focused) =>
+        Directionality(textDirection: TextDirection.ltr, child: box(focused));
     if (onTap != null) {
       return Pressable(
         onTap: onTap,
-        label: semanticsLabel ?? d.spoken,
-        builder: (context, _, focused) => box(focused),
+        label: d.spoken,
+        builder: (context, _, focused) => printed(focused),
       );
     }
     return Semantics(
       container: true,
-      label: semanticsLabel ?? d.spoken,
+      label: d.spoken,
       excludeSemantics: true,
-      child: box(false),
+      child: printed(false),
     );
   }
 }

@@ -5,7 +5,8 @@
 //   flutter test test/parity_test.dart --dart-define=record=true
 //
 // The pictures go to build/parity. A text that moved, or a pixel outside the
-// letters that differs more than test/parity_baseline.json allows, fails the
+// letters that differs more than test/parity_baseline.json allows, or more
+// strongly different pixels inside the letters, fails the
 // test. `record` writes a new baseline; after that, run
 // `dart run tool/parity_report.dart` at the root and explain any new number
 // there. Letter edges differ between systems, so Windows is the one system this
@@ -155,9 +156,11 @@ void main() {
           expect(r['size'], isNull, reason: 'the picture has another size');
           expect(r['moved'], 0, reason: '${r['movedAt']}');
           if (_record) return;
-          final [count, most] = (known[id]! as List<Object?>).cast<int>();
+          final [count, most, hard] = (known[id]! as List<Object?>).cast<int>();
           expect(r['shapes'], lessThanOrEqualTo(count), reason: '$r');
           expect(r['shapesMax'], lessThanOrEqualTo(most), reason: '$r');
+          // A missing text, or one in another colour or face, shows here.
+          expect(r['hard'], lessThanOrEqualTo(hard), reason: '$r');
         });
       }
     }
@@ -168,7 +171,7 @@ void main() {
       ..writeAsStringSync(jsonEncode(results));
     if (!_record) return;
     File(_baseline).writeAsStringSync(
-      '{\n${[for (final r in results) '  "${r['id']}": [${r['shapes']}, ${r['shapesMax']}]'].join(',\n')}\n}\n',
+      '{\n${[for (final r in results) '  "${r['id']}": [${r['shapes']}, ${r['shapesMax']}, ${r['hard']}]'].join(',\n')}\n}\n',
     );
   });
 }

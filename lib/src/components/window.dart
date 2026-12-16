@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundation/box.dart';
 import '../foundation/layouts.dart';
+import '../foundation/snapped_scroll.dart';
 import '../foundation/text.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
@@ -80,7 +81,7 @@ class WbWindow extends StatelessWidget {
       child: child,
     );
     if (scrolls) {
-      content = Flexible(child: SingleChildScrollView(child: content));
+      content = Flexible(child: SnappedScrollView(child: content));
     }
     return Semantics(
       container: true,
@@ -265,12 +266,15 @@ Future<T?> showWbDialog<T>({
     transitionDuration: Duration.zero,
     pageBuilder: (context, _, _) => WbTheme(
       mode: mode,
-      child: SafeArea(
-        minimum: const EdgeInsets.all(WbSpace.s4),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
-            child: SingleChildScrollView(child: builder(context)),
+      child: Padding(
+        padding: MediaQuery.viewInsetsOf(context),
+        child: SafeArea(
+          minimum: const EdgeInsets.all(WbSpace.s4),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: SnappedScrollView(child: builder(context)),
+            ),
           ),
         ),
       ),
@@ -327,8 +331,8 @@ class WbSheet extends StatelessWidget {
             style: WbBoxStyle(color: _asBlended(WbTheme.of(context).scrim)),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.all(WbSpace.s2),
+        SafeArea(
+          minimum: const EdgeInsets.all(WbSpace.s2),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             crossAxisAlignment: CrossAxisAlignment.stretch,
