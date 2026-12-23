@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -56,10 +57,11 @@ class WbDitherPhoto extends StatefulWidget {
   final bool original;
 
   @override
-  State<WbDitherPhoto> createState() => _WbDitherPhotoState();
+  State<WbDitherPhoto> createState() => DitherPhotoState();
 }
 
-class _WbDitherPhotoState extends State<WbDitherPhoto> {
+/// The state of a [WbDitherPhoto]. The share card waits for it.
+class DitherPhotoState extends State<WbDitherPhoto> {
   ImageStream? _stream;
   late final ImageStreamListener _listener = ImageStreamListener(
     (info, _) {
@@ -70,14 +72,39 @@ class _WbDitherPhotoState extends State<WbDitherPhoto> {
       });
       info.dispose();
       old?.dispose();
+      _tell();
     },
     // A photo that does not load leaves the painted scene.
-    onError: (_, _) {},
+    onError: (_, _) {
+      _failed = true;
+      _tell();
+    },
   );
   ui.Image? _photo;
   ui.Image? _smooth;
   _Tones? _tones;
   Object? _asked;
+  bool _failed = false;
+  Completer<void>? _change;
+
+  void _tell() {
+    _change?.complete();
+    _change = null;
+  }
+
+  /// Whether the photo is on the picture, or will not come.
+  bool get isSettled =>
+      !mounted ||
+      widget.image == null ||
+      _failed ||
+      (widget.original ? _photo != null : _tones != null);
+
+  /// Completes once it [isSettled].
+  Future<void> settled() async {
+    while (!isSettled) {
+      await (_change ??= Completer<void>()).future;
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -86,14 +113,16 @@ class _WbDitherPhotoState extends State<WbDitherPhoto> {
   }
 
   @override
-  void didUpdateWidget(WbDitherPhoto old) {
-    super.didUpdateWidget(old);
-    if (old.image != widget.image) {
+  void didUpdateWidget(WbDitherPhoto oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.image != widget.image) {
       _photo?.dispose();
       _photo = null;
       _tones = null;
+      _failed = false;
       _resolve();
     }
+    if (isSettled) _tell();
   }
 
   void _resolve() {
@@ -109,10 +138,11 @@ class _WbDitherPhotoState extends State<WbDitherPhoto> {
     _photo?.dispose();
     _smooth?.dispose();
     super.dispose();
+    _tell();
   }
 
-  int _cell(int width) =>
-      widget.original || width < 120 ? 1 : math.max(1, widget.dot);
+  int _cell(int width, {required bool original}) =>
+      original || width < 120 ? 1 : math.max(1, widget.dot);
 
   String get _seed => widget.seed ?? widget.alt;
 
@@ -144,6 +174,7 @@ class _WbDitherPhotoState extends State<WbDitherPhoto> {
     small.dispose();
     if (!mounted || _asked != key || data == null) return;
     setState(() => _tones = _Tones(data, w, h));
+    _tell();
   }
 
   /// Draws the stand-in for a real photo: the scene without dots.
@@ -187,9 +218,13 @@ class _WbDitherPhotoState extends State<WbDitherPhoto> {
         builder: (context, box) {
           final width = roundHalfUp(box.maxWidth);
           if (width <= 0) return const SizedBox.shrink();
-          final cell = _cell(width);
+          // Until the photo is there the dots are, never a drawing that looks
+          // like a photo.
+          final original =
+              widget.original && (_photo != null || widget.image == null);
+          final cell = _cell(width, original: original);
           final w = (width / cell).ceil(), h = (widget.height / cell).ceil();
-          if (widget.original) {
+          if (original) {
             if (_photo == null) _paintSmooth(w, h);
             return RawImage(
               image: _photo ?? _smooth,
@@ -209,7 +244,8 @@ class _WbDitherPhotoState extends State<WbDitherPhoto> {
               seed: _seed,
               columns: w,
               rows: h,
-              tones: _tones?.fits(w, h) ?? false ? _tones : null,
+              // In a new size the old ones do until the new ones are read.
+              tones: _tones,
             ),
           );
         },
@@ -232,7 +268,11 @@ class _Tones {
 
   bool fits(int w, int h) => w == width && h == height;
 
-  double light(int x, int y) {
+  /// How light each dot is on a picture of [w] by [h] dots.
+  double Function(int x, int y) lightFor(int w, int h) =>
+      fits(w, h) ? _light : (x, y) => _light(x * width ~/ w, y * height ~/ h);
+
+  double _light(int x, int y) {
     final o = (y * width + x) * 4;
     final grey =
         data.getUint8(o) * 0.3 +
@@ -261,7 +301,8 @@ class _DitherArt extends PixelArt {
   @override
   void addTo(RectBatch batch, Rect box, double ratio) {
     final light =
-        tones?.light ?? sceneLight(scene.name, columns, rows, seedOf(seed));
+        tones?.lightFor(columns, rows) ??
+        sceneLight(scene.name, columns, rows, seedOf(seed));
     final dots = ditherScene(light, columns, rows);
     final inks = _inks(category);
     addCells(

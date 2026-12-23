@@ -7,7 +7,7 @@ export 'src/components/band.dart' show WbBand, WbBandData, WbBandInks;
 export 'src/components/button.dart' hide keyStyle;
 export 'src/components/controls.dart';
 export 'src/components/data.dart';
-export 'src/components/dither_photo.dart';
+export 'src/components/dither_photo.dart' hide DitherPhotoState;
 export 'src/components/field.dart' show WbField, WbFieldStyle;
 export 'src/components/navigation.dart';
 export 'src/components/nights.dart';

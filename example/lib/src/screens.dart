@@ -197,7 +197,7 @@ class HomeScreen extends StatelessWidget {
     tight: true,
     bar: _tabs('home'),
     children: [
-      WbAppBar(right: _icon(WbIcons.notification, 'Notifications')),
+      WbAppBar(trailing: _icon(WbIcons.notification, 'Notifications')),
       _page([
         _night(
           'Noor',
@@ -232,9 +232,9 @@ class ShowScreen extends StatelessWidget {
     bar: _tabs('explore', quiet: true),
     children: [
       WbAppBar(
-        left: _back,
+        leading: _back,
         title: 'Show',
-        right: _icon(WbIcons.upload, 'Share'),
+        trailing: _icon(WbIcons.upload, 'Share'),
       ),
       _page([
         const WbStageFrame(
@@ -289,9 +289,9 @@ class LogScreen extends StatelessWidget {
   Widget build(BuildContext context) => Phone(
     children: [
       WbAppBar(
-        left: _icon(WbIcons.close, 'Close'),
+        leading: _icon(WbIcons.close, 'Close'),
         title: 'Log a night',
-        right: _icon(WbIcons.camera, 'Add a photo'),
+        trailing: _icon(WbIcons.camera, 'Add a photo'),
       ),
       _page([
         WbSlip(
@@ -338,7 +338,7 @@ class PrintedScreen extends StatelessWidget {
   Widget build(BuildContext context) => Phone(
     time: '23:49',
     children: [
-      WbAppBar(title: 'Band 0027', right: _icon(WbIcons.close, 'Close')),
+      WbAppBar(title: 'Band 0027', trailing: _icon(WbIcons.close, 'Close')),
       Padding(
         padding: const EdgeInsets.only(top: 16),
         child: SizedBox(
@@ -398,7 +398,7 @@ class YouScreen extends StatelessWidget {
     tight: true,
     bar: _tabs('you'),
     children: [
-      WbAppBar(title: 'You', right: _icon(WbIcons.sliders, 'Settings')),
+      WbAppBar(title: 'You', trailing: _icon(WbIcons.sliders, 'Settings')),
       _page(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), const [
         Row(
           spacing: 24,
@@ -446,7 +446,7 @@ class YearScreen extends StatelessWidget {
   Widget build(BuildContext context) => Phone(
     bar: _tabs('you'),
     children: [
-      WbAppBar(left: _back, title: '2026'),
+      WbAppBar(leading: _back, title: '2026'),
       _page([
         between(
           const WbText('27 nights', type: WbType.pixel48),
@@ -608,7 +608,7 @@ class _PassScreenState extends State<PassScreen> {
   Widget build(BuildContext context) => Phone(
     time: '19:03',
     children: [
-      WbAppBar(left: _back, title: 'Your pass'),
+      WbAppBar(leading: _back, title: 'Your pass'),
       _page(gap: 12, padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), [
         Center(
           child: WbPass.editable(
@@ -647,7 +647,7 @@ class ExploreScreen extends StatelessWidget {
     tight: true,
     bar: _tabs('explore'),
     children: [
-      WbAppBar(title: 'Explore', right: _icon(WbIcons.map, 'Map')),
+      WbAppBar(title: 'Explore', trailing: _icon(WbIcons.map, 'Map')),
       const SizedBox(height: 16),
       const Padding(
         padding: EdgeInsets.symmetric(horizontal: 16),
@@ -773,7 +773,7 @@ class PickScreen extends StatelessWidget {
       ),
     ),
     children: [
-      WbAppBar(right: _icon(WbIcons.notification, 'Notifications')),
+      WbAppBar(trailing: _icon(WbIcons.notification, 'Notifications')),
       _page([_teosNight]),
     ],
   );
@@ -813,9 +813,9 @@ class NightScreen extends StatelessWidget {
     bar: _tabs('home'),
     children: [
       WbAppBar(
-        left: _back,
+        leading: _back,
         title: 'Noor went to',
-        right: _icon(WbIcons.moreHorizontal, 'More'),
+        trailing: _icon(WbIcons.moreHorizontal, 'More'),
       ),
       _page([
         Stack(
@@ -886,9 +886,9 @@ class ListScreen extends StatelessWidget {
     bar: _tabs('explore', quiet: true),
     children: [
       WbAppBar(
-        left: _back,
+        leading: _back,
         title: 'List',
-        right: _icon(WbIcons.upload, 'Share'),
+        trailing: _icon(WbIcons.upload, 'Share'),
       ),
       _page([
         Column(

@@ -254,15 +254,21 @@ class WbDialog extends StatelessWidget {
 
 /// Shows a [WbDialog] over the page. It appears at once, without a fade.
 ///
-/// The colours are those around [context].
+/// The colours are those around [context]. With [dismissible], Escape or a tap
+/// beside it closes it without an answer; [barrierLabel] is the spoken name of
+/// that.
 Future<T?> showWbDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
+  bool dismissible = false,
+  String barrierLabel = 'Close',
 }) {
   final mode = WbTheme.modeOf(context);
   return showGeneralDialog<T>(
     context: context,
     barrierColor: const Color(0x00000000),
+    barrierDismissible: dismissible,
+    barrierLabel: barrierLabel,
     transitionDuration: Duration.zero,
     pageBuilder: (context, _, _) => WbTheme(
       mode: mode,
@@ -359,15 +365,20 @@ class WbSheet extends StatelessWidget {
 
 /// Shows a [WbSheet] over the page. It appears at once, without a slide.
 ///
-/// The colours are those around [context].
+/// The colours are those around [context]. Escape closes it too, unless
+/// [dismissible] is false. [barrierLabel] is the spoken name of closing it.
 Future<T?> showWbSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
+  bool dismissible = true,
+  String barrierLabel = 'Close',
 }) {
   final mode = WbTheme.modeOf(context);
   return showGeneralDialog<T>(
     context: context,
     barrierColor: const Color(0x00000000),
+    barrierDismissible: dismissible,
+    barrierLabel: barrierLabel,
     transitionDuration: Duration.zero,
     pageBuilder: (context, _, _) => WbTheme(
       mode: mode,
@@ -386,8 +397,8 @@ class WbAppBar extends StatelessWidget {
   const WbAppBar({
     this.title,
     this.wordmark = 'wristband',
-    this.left,
-    this.right,
+    this.leading,
+    this.trailing,
     super.key,
   });
 
@@ -397,11 +408,11 @@ class WbAppBar extends StatelessWidget {
   /// The name of the app, printed large when there is no [title].
   final String wordmark;
 
-  /// The button at the left end.
-  final Widget? left;
+  /// The button before the title, such as back.
+  final Widget? leading;
 
-  /// The button at the right end.
-  final Widget? right;
+  /// The button after the title.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -420,8 +431,8 @@ class WbAppBar extends StatelessWidget {
         child: TitleStrip(
           gap: WbSpace.s2,
           groove: c.ink,
-          leading: left,
-          trailing: right,
+          leading: leading,
+          trailing: trailing,
           title: Semantics(
             header: true,
             child: WbText(

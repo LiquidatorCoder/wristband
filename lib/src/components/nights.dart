@@ -224,7 +224,8 @@ class WbNightCard extends StatelessWidget {
   /// Whether you liked it.
   final bool liked;
 
-  /// Whether there is a picture beside the note.
+  /// Whether there is a picture beside the note. Without a [note], only a
+  /// [photo] is shown, across the card.
   final bool showPhoto;
 
   /// Their photo. It is always shown in dots here.
@@ -254,6 +255,21 @@ class WbNightCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = WbTheme.of(context);
+    final picture = WbBox(
+      style: WbBoxStyle(
+        lines: WbLines.all(WbLine(c.outline)),
+        radius: const BorderRadius.all(Radius.circular(WbRadius.band)),
+        clip: true,
+      ),
+      child: WbDitherPhoto(
+        height: 84,
+        category: band.category,
+        image: photo,
+        scene: scene,
+        seed: seed ?? band.act,
+        alt: photoAlt ?? 'Photo from ${band.act}',
+      ),
+    );
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -329,29 +345,11 @@ class WbNightCard extends StatelessWidget {
                       wrap: WbWrap.pretty,
                     ),
                   ),
-                  if (showPhoto)
-                    SizedBox(
-                      width: 96,
-                      child: WbBox(
-                        style: WbBoxStyle(
-                          lines: WbLines.all(WbLine(c.outline)),
-                          radius: const BorderRadius.all(
-                            Radius.circular(WbRadius.band),
-                          ),
-                          clip: true,
-                        ),
-                        child: WbDitherPhoto(
-                          height: 84,
-                          category: band.category,
-                          image: photo,
-                          scene: scene,
-                          seed: seed ?? band.act,
-                          alt: photoAlt ?? 'Photo from ${band.act}',
-                        ),
-                      ),
-                    ),
+                  if (showPhoto) SizedBox(width: 96, child: picture),
                 ],
-              ),
+              )
+            else if (showPhoto && photo != null)
+              picture,
           ],
         ),
       ),

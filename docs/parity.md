@@ -74,6 +74,15 @@ No threshold was raised to make an item pass. The test has no tolerance of its o
 - **Half-transparent colours.** Grooves, dark layers and some shadows are blended. Chrome rounds or dithers the result by about one step of 255.
 - **DitherPhoto, Sprite, Icon, StarRating, RatingBars, Stats, BlockProgress and AvatarRow** have no differing pixel outside the letters. The dots, faces, barcodes and objects inside the other items match dot for dot too.
 
+## Changed after the first approval
+
+On 23 December 2026 two things in the design were changed because they were hard to see, and the pictures were made again. All other pictures came out the same, byte for byte.
+
+- **The record** (`WbSprites.disc`) has a grey rim, so it no longer disappears on black.
+- **Tabs that are not open** have muted labels, so the open one stands out.
+
+These states have no approved picture: a switch and a tick box that are switched off, a band that is held down, and a night card with a photo but no note.
+
 ## Where the sources disagreed
 
 The picture won each time, as the brief says.

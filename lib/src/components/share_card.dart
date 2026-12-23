@@ -84,12 +84,14 @@ class WbShareCardState extends State<WbShareCard> {
   WbShareCardState();
 
   final GlobalKey _root = GlobalKey();
+  final GlobalKey<DitherPhotoState> _photo = GlobalKey();
   int _exports = 0;
 
   /// The card as a PNG of 1080 by 1920, whatever the phone's own scale is, so
   /// every pixel stays square.
   ///
-  /// The card has to be on screen, and a photo has to be loaded.
+  /// The card has to be on screen. This waits for its photo; one that cannot be
+  /// loaded gives the card with a painted scene.
   Future<Uint8List> toPng() async {
     final image = await toImage();
     try {
@@ -102,6 +104,11 @@ class WbShareCardState extends State<WbShareCard> {
 
   /// The card as a picture of 1080 by 1920. Dispose it after use.
   Future<ui.Image> toImage() async {
+    final photo = _photo.currentState;
+    if (photo != null && !photo.isSettled) {
+      await photo.settled();
+      if (!mounted) throw StateError('The share card has left the screen.');
+    }
     setState(() => _exports++);
     try {
       await WidgetsBinding.instance.endOfFrame;
@@ -182,6 +189,7 @@ class WbShareCardState extends State<WbShareCard> {
                       shadows: [WbShadow(black, 0, 2)],
                     ),
                     child: WbDitherPhoto(
+                      key: _photo,
                       height: w.photoHeight,
                       image: w.image,
                       scene: w.scene,
