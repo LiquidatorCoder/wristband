@@ -166,7 +166,12 @@ class WbTabBar extends StatelessWidget {
           children: [
             WbSprite(tab.sprite),
             const SizedBox(height: 2),
-            WbText(tab.label, type: WbType.label11, color: c.ink, maxLines: 1),
+            WbText(
+              tab.label,
+              type: WbType.label11,
+              color: on ? c.ink : c.inkMuted,
+              maxLines: 1,
+            ),
           ],
         ),
       );
@@ -492,12 +497,24 @@ class _WbScrollPaneState extends State<WbScrollPane> {
           }
           return Stack(
             children: [
+              // A press beside the thumb moves by a page.
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (d) {
+                    final page = widget.height - 48;
+                    _by(d.localPosition.dy < top ? -page : page);
+                  },
+                ),
+              ),
               Positioned(
                 left: 0,
                 right: 0,
                 top: top,
                 height: height,
                 child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {},
                   onVerticalDragUpdate: (d) {
                     if (room > height) _by(d.delta.dy * most / (room - height));
                   },

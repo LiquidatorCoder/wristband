@@ -55,7 +55,7 @@ KLLLLLLLLLLLYYLK
 KLVVVVVVVVVLYYLK
 KLLLLLLLLLLLLLLK
 KKKKKKKKKKKKKKKK`),
-disc:(()=>{const r=[];for(let y=0;y<16;y++){let s='';for(let x=0;x<16;x++){const d=Math.hypot(x-7.5,y-7.5);s+=d>7.9?'.':d>6.9?'K':d<1?'K':d<3.2?'L':d<3.9?'K':(Math.abs(d-5.4)<.5&&((x>8&&y<7)||(x<7&&y>8)))?'G':'K'}r.push(s)}return r})(),
+disc:(()=>{const r=[];for(let y=0;y<16;y++){let s='';for(let x=0;x<16;x++){const d=Math.hypot(x-7.5,y-7.5);s+=d>7.9?'.':d>6.9?'D':d<1?'K':d<3.2?'L':d<3.9?'K':(Math.abs(d-5.4)<.5&&((x>8&&y<7)||(x<7&&y>8)))?'G':'K'}r.push(s)}return r})(),
 mic:g(`..........KKKK..
 .........KGWGGK.
 ........KGWGGGGK

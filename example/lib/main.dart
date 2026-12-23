@@ -184,7 +184,7 @@ class _StageState extends State<_Stage> {
     children: [
       WbAppBar(
         title: widget.item.group,
-        left: widget.onBack == null
+        leading: widget.onBack == null
             ? null
             : WbIconButton(
                 WbIcons.arrowLeft,

@@ -240,7 +240,7 @@ class WbBand extends StatelessWidget {
         const SizedBox(width: 24),
       ],
     );
-    Widget box(bool focused) => WbBox(
+    Widget box(bool down, bool focused) => WbBox(
       style: WbBoxStyle(
         color: inks.face ?? (d.going ? c.content : cat),
         lines: flat
@@ -249,7 +249,20 @@ class WbBand extends StatelessWidget {
         radius: flat
             ? BorderRadius.zero
             : const BorderRadius.all(Radius.circular(WbRadius.band)),
-        shadows: flat || d.going ? const [] : [WbShadow(line, 0, 2)],
+        shadows: flat
+            ? const []
+            : down
+            ? [
+                WbShadow(
+                  d.going ? c.sunkShade : WbInk.bandPrint,
+                  2,
+                  2,
+                  inset: true,
+                ),
+              ]
+            : d.going
+            ? const []
+            : [WbShadow(line, 0, 2)],
         clip: !flat,
         focusRing: focused ? c.focusRing : null,
       ),
@@ -302,20 +315,24 @@ class WbBand extends StatelessWidget {
         ],
       ),
     );
-    Widget printed(bool focused) =>
-        Directionality(textDirection: TextDirection.ltr, child: box(focused));
+    Widget printed(bool down, bool focused) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: box(down, focused),
+    );
     if (onTap != null) {
       return Pressable(
         onTap: onTap,
         label: d.spoken,
-        builder: (context, _, focused) => printed(focused),
+        // Inside a slip there is nothing for it to move against.
+        builder: (context, down, focused) =>
+            Sunk(down: down && !flat, child: printed(down, focused)),
       );
     }
     return Semantics(
       container: true,
       label: d.spoken,
       excludeSemantics: true,
-      child: printed(false),
+      child: printed(false, false),
     );
   }
 }

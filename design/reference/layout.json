@@ -7395,7 +7395,7 @@
     "h": 16,
     "text": "Explore",
     "font": "11px/16px \"Departure Mono\", system-ui, sans-serif",
-    "color": "rgb(0, 0, 0)"
+    "color": "rgb(90, 87, 102)"
    },
    {
     "el": "button",
@@ -7421,7 +7421,7 @@
     "h": 16,
     "text": "You",
     "font": "11px/16px \"Departure Mono\", system-ui, sans-serif",
-    "color": "rgb(0, 0, 0)"
+    "color": "rgb(90, 87, 102)"
    },
    {
     "el": "div",
@@ -10961,7 +10961,7 @@
     "h": 16,
     "text": "Explore",
     "font": "11px/16px \"Departure Mono\", system-ui, sans-serif",
-    "color": "rgb(0, 0, 0)"
+    "color": "rgb(90, 87, 102)"
    },
    {
     "el": "button",
@@ -10987,7 +10987,7 @@
     "h": 16,
     "text": "You",
     "font": "11px/16px \"Departure Mono\", system-ui, sans-serif",
-    "color": "rgb(0, 0, 0)"
+    "color": "rgb(90, 87, 102)"
    }
   ]
  },
@@ -11689,7 +11689,7 @@
     "h": 16,
     "text": "Home",
     "font": "11px/16px \"Departure Mono\", system-ui, sans-serif",
-    "color": "rgb(0, 0, 0)"
+    "color": "rgb(90, 87, 102)"
    },
    {
     "el": "button",
@@ -11741,7 +11741,7 @@
     "h": 16,
     "text": "You",
     "font": "11px/16px \"Departure Mono\", system-ui, sans-serif",
-    "color": "rgb(0, 0, 0)"
+    "color": "rgb(90, 87, 102)"
    }
   ]
  },
@@ -13911,7 +13911,7 @@
     "h": 16,
     "text": "Home",
     "font": "11px/16px \"Departure Mono\", system-ui, sans-serif",
-    "color": "rgb(0, 0, 0)"
+    "color": "rgb(90, 87, 102)"
    },
    {
     "el": "button",
@@ -13937,7 +13937,7 @@
     "h": 16,
     "text": "Explore",
     "font": "11px/16px \"Departure Mono\", system-ui, sans-serif",
-    "color": "rgb(0, 0, 0)"
+    "color": "rgb(90, 87, 102)"
    },
    {
     "el": "button",
@@ -17446,7 +17446,7 @@
     "h": 16,
     "text": "Home",
     "font": "11px/16px \"Departure Mono\", system-ui, sans-serif",
-    "color": "rgb(0, 0, 0)"
+    "color": "rgb(90, 87, 102)"
    },
    {
     "el": "button",
@@ -17472,7 +17472,7 @@
     "h": 16,
     "text": "Explore",
     "font": "11px/16px \"Departure Mono\", system-ui, sans-serif",
-    "color": "rgb(0, 0, 0)"
+    "color": "rgb(90, 87, 102)"
    },
    {
     "el": "button",
@@ -19028,7 +19028,7 @@
     "h": 16,
     "text": "Home",
     "font": "11px/16px \"Departure Mono\", system-ui, sans-serif",
-    "color": "rgb(0, 0, 0)"
+    "color": "rgb(90, 87, 102)"
    },
    {
     "el": "button",
@@ -19080,7 +19080,7 @@
     "h": 16,
     "text": "You",
     "font": "11px/16px \"Departure Mono\", system-ui, sans-serif",
-    "color": "rgb(0, 0, 0)"
+    "color": "rgb(90, 87, 102)"
    }
   ]
  },
@@ -20475,7 +20475,7 @@
     "h": 16,
     "text": "Explore",
     "font": "11px/16px \"Departure Mono\", system-ui, sans-serif",
-    "color": "rgb(0, 0, 0)"
+    "color": "rgb(90, 87, 102)"
    },
    {
     "el": "button",
@@ -20501,7 +20501,7 @@
     "h": 16,
     "text": "You",
     "font": "11px/16px \"Departure Mono\", system-ui, sans-serif",
-    "color": "rgb(0, 0, 0)"
+    "color": "rgb(90, 87, 102)"
    }
   ]
  },
@@ -21404,7 +21404,7 @@
     "h": 16,
     "text": "Home",
     "font": "11px/16px \"Departure Mono\", system-ui, sans-serif",
-    "color": "rgb(0, 0, 0)"
+    "color": "rgb(90, 87, 102)"
    },
    {
     "el": "button",
@@ -21456,7 +21456,7 @@
     "h": 16,
     "text": "You",
     "font": "11px/16px \"Departure Mono\", system-ui, sans-serif",
-    "color": "rgb(0, 0, 0)"
+    "color": "rgb(90, 87, 102)"
    }
   ]
  }

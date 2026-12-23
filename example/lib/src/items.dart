@@ -286,9 +286,9 @@ final List<GalleryItem> galleryItems = [
     'Windows',
     (_) => demoColumn(padding: 0, [
       WbAppBar(
-        left: _icon(WbIcons.arrowLeft, 'Back'),
+        leading: _icon(WbIcons.arrowLeft, 'Back'),
         title: 'Harbour Rooms',
-        right: _icon(WbIcons.moreHorizontal, 'More'),
+        trailing: _icon(WbIcons.moreHorizontal, 'More'),
       ),
     ]),
   ),

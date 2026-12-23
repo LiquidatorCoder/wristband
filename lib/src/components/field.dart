@@ -313,11 +313,29 @@ class _FieldInputState extends State<FieldInput>
   bool get selectionEnabled => widget.enabled;
 
   @override
+  void initState() {
+    super.initState();
+    _focus.canRequestFocus = widget.enabled;
+  }
+
+  @override
   void didUpdateWidget(FieldInput old) {
     super.didUpdateWidget(old);
+    _focus.canRequestFocus = widget.enabled;
     if (widget.controller == null && old.value != widget.value) {
       final next = widget.value ?? '';
-      if (_text.text != next) _text.text = next;
+      final now = _text.value;
+      if (now.text != next) {
+        // An app may tidy what was typed, such as adding an @. The cursor then
+        // stays as far from the end as it was.
+        final at = next.length - (now.text.length - now.selection.extentOffset);
+        _text.value = TextEditingValue(
+          text: next,
+          selection: TextSelection.collapsed(
+            offset: now.selection.isValid ? at.clamp(0, next.length) : -1,
+          ),
+        );
+      }
     }
   }
 

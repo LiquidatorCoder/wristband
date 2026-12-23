@@ -68,7 +68,8 @@ class _StarArt extends PixelArt {
 /// Five pixel stars in half steps.
 ///
 /// With [onChanged] it can be set: a tap on the left half of a star gives a
-/// half, and arrow keys and screen readers move it by halves.
+/// half, a finger can slide along the stars, and arrow keys and screen readers
+/// move it by halves. Sliding off the left end takes the rating away.
 class WbStarRating extends StatefulWidget {
   /// Shows [value] stars out of five.
   const WbStarRating({
@@ -133,6 +134,9 @@ class _WbStarRatingState extends State<WbStarRating> {
     return KeyEventResult.handled;
   }
 
+  /// The rating at [x], or 0 left of the first star.
+  double _under(double x) => (x / (widget.size + 8) * 2).floor() / 2 + 0.5;
+
   String _say(double v) => widget.spoken(v);
 
   @override
@@ -175,9 +179,9 @@ class _WbStarRatingState extends State<WbStarRating> {
     stars = GestureDetector(
       behavior: HitTestBehavior.opaque,
       excludeFromSemantics: true,
-      onTapUp: (d) => _set(
-        ((d.localPosition.dx / (widget.size + 8)) * 2).floor() / 2 + 0.5,
-      ),
+      onTapUp: (d) => _set(_under(d.localPosition.dx)),
+      onHorizontalDragStart: (d) => _set(_under(d.localPosition.dx)),
+      onHorizontalDragUpdate: (d) => _set(_under(d.localPosition.dx)),
       child: stars,
     );
     return HitSlop(
@@ -286,7 +290,9 @@ class WbRatingBars extends StatelessWidget {
                               : math.max(4, roundHalfUp(n / most * 16) * 4),
                           child: WbBox(
                             style: WbBoxStyle(
-                              color: n == most ? c.accent : c.accentLight,
+                              color: n == most && n > 0
+                                  ? c.accent
+                                  : c.accentLight,
                               lines: WbLines(
                                 left: WbLine(c.outline),
                                 top: WbLine(c.outline),

@@ -109,7 +109,8 @@ class _PressableState extends State<Pressable> {
           child: Listener(
             onPointerDown: (e) {
               _from = e.position;
-              _press(on);
+              // The other mouse buttons do not press anything.
+              _press(on && e.buttons == kPrimaryButton);
             },
             onPointerMove: (e) {
               if ((e.position - _from).distance > kTouchSlop) _press(false);

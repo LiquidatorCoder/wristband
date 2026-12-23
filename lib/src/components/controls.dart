@@ -158,13 +158,18 @@ class WbToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = WbTheme.of(context);
-    final cap = SizedBox(
+    final works = onChanged != null;
+    Widget cap(bool down) => SizedBox(
       width: 38,
       height: 22,
       child: WbBox(
-        style: const WbBoxStyle(
-          color: WbInk.onStage,
-          radius: BorderRadius.all(Radius.circular(2)),
+        style: WbBoxStyle(
+          color: !works
+              ? c.surface
+              : down
+              ? WbColors.day.surfaceSunk
+              : WbInk.onStage,
+          radius: const BorderRadius.all(Radius.circular(2)),
         ),
         // The cap is a drawing of fixed size, so its word does not grow.
         child: MediaQuery.withNoTextScaling(
@@ -172,7 +177,7 @@ class WbToggle extends StatelessWidget {
             child: WbText(
               value ? onWord : offWord,
               type: WbType.label11.withLineHeight(22),
-              color: WbInk.onBand,
+              color: works ? WbInk.onBand : c.inkMuted,
               maxLines: 1,
             ),
           ),
@@ -184,11 +189,15 @@ class WbToggle extends StatelessWidget {
         child: SizedBox.square(
           dimension: 12,
           child: WbBox(
-            style: WbBoxStyle(color: value ? const Color(0x4037E07F) : null),
+            style: WbBoxStyle(
+              color: value && works ? const Color(0x4037E07F) : null,
+            ),
             padding: const EdgeInsets.all(2),
             child: WbBox(
-              style: WbBoxStyle(color: value ? WbInk.stage : WbInk.unlit),
-              child: value
+              style: WbBoxStyle(
+                color: value && works ? WbInk.stage : WbInk.unlit,
+              ),
+              child: value && works
                   ? const WbBox(style: WbBoxStyle(color: WbInk.led))
                   : null,
             ),
@@ -197,7 +206,7 @@ class WbToggle extends StatelessWidget {
       ),
     );
     return Pressable(
-      enabled: onChanged != null,
+      enabled: works,
       onTap: () => onChanged?.call(!value),
       label: label,
       semantics: SemanticsProperties(toggled: value),
@@ -213,8 +222,8 @@ class WbToggle extends StatelessWidget {
                 height: 28,
                 child: WbBox(
                   style: WbBoxStyle(
-                    color: WbInk.stage,
-                    lines: WbLines.all(WbLine(c.outline)),
+                    color: works ? WbInk.stage : c.surfaceSunk,
+                    lines: WbLines.all(WbLine(c.outline, dashed: !works)),
                     radius: const BorderRadius.all(
                       Radius.circular(WbRadius.control),
                     ),
@@ -222,7 +231,7 @@ class WbToggle extends StatelessWidget {
                   padding: const EdgeInsets.all(2),
                   child: Row(
                     textDirection: TextDirection.ltr,
-                    children: value ? [led, cap] : [cap, led],
+                    children: value ? [led, cap(down)] : [cap(down), led],
                   ),
                 ),
               ),
@@ -232,7 +241,7 @@ class WbToggle extends StatelessWidget {
                   child: WbText(
                     label,
                     type: WbType.label14.withLineHeight(20),
-                    color: c.ink,
+                    color: works ? c.ink : c.inkMuted,
                   ),
                 ),
               ],
@@ -268,8 +277,9 @@ class WbCheckbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = WbTheme.of(context);
+    final works = onChanged != null;
     return Pressable(
-      enabled: onChanged != null,
+      enabled: works,
       onTap: () => onChanged?.call(!value),
       label: label,
       semantics: SemanticsProperties(checked: value),
@@ -290,15 +300,20 @@ class WbCheckbox extends StatelessWidget {
                   dimension: 28,
                   child: WbBox(
                     style: WbBoxStyle(
-                      color: down ? c.surfaceSunk : c.content,
-                      lines: WbLines.all(WbLine(c.outline)),
+                      color: down || !works ? c.surfaceSunk : c.content,
+                      lines: WbLines.all(WbLine(c.outline, dashed: !works)),
                       radius: const BorderRadius.all(
                         Radius.circular(WbRadius.band),
                       ),
-                      shadows: c.sunk,
+                      shadows: works ? c.sunk : const [],
                     ),
                     child: value
-                        ? Center(child: WbIcon(WbIcons.check, color: c.ink))
+                        ? Center(
+                            child: WbIcon(
+                              WbIcons.check,
+                              color: works ? c.ink : c.inkMuted,
+                            ),
+                          )
                         : null,
                   ),
                 ),
@@ -309,7 +324,7 @@ class WbCheckbox extends StatelessWidget {
                     child: WbText(
                       label,
                       type: WbType.label14.withLineHeight(24),
-                      color: c.ink,
+                      color: works ? c.ink : c.inkMuted,
                     ),
                   ),
                 ),
