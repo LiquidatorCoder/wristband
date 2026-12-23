@@ -154,12 +154,9 @@ class WbField extends StatelessWidget {
       onSubmitted: onSubmitted,
     );
     final below = error ?? hint;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (!hideLabel)
-          ExcludeSemantics(
+    final name = hideLabel
+        ? null
+        : ExcludeSemantics(
             child: Padding(
               padding: EdgeInsets.only(bottom: box ? WbSpace.s1 : 0),
               child: WbText(
@@ -168,27 +165,42 @@ class WbField extends StatelessWidget {
                 color: box ? c.ink : c.inkMuted,
               ),
             ),
-          ),
-        if (box)
-          WbBox(
-            style: WbBoxStyle(
-              color: c.content,
-              lines: WbLines.all(
-                bad ? WbLine(c.dangerText, width: 2) : WbLine(c.outline),
+          );
+    const round = BorderRadius.all(Radius.circular(WbRadius.control));
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (box) ...[
+          ?name,
+          FieldRing(
+            radius: round,
+            child: WbBox(
+              style: WbBoxStyle(
+                color: c.content,
+                lines: WbLines.all(
+                  bad ? WbLine(c.dangerText, width: 2) : WbLine(c.outline),
+                ),
+                radius: round,
               ),
-              radius: const BorderRadius.all(Radius.circular(WbRadius.control)),
+              padding: const EdgeInsets.symmetric(horizontal: WbSpace.s3),
+              child: Row(
+                spacing: WbSpace.s2,
+                children: [
+                  if (icon != null) WbIcon(icon!, color: c.ink),
+                  Expanded(child: input),
+                ],
+              ),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: WbSpace.s3),
-            child: Row(
-              spacing: WbSpace.s2,
-              children: [
-                if (icon != null) WbIcon(icon!, color: c.ink),
-                Expanded(child: input),
-              ],
+          ),
+        ] else
+          FieldRing(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [?name, input],
             ),
-          )
-        else
-          input,
+          ),
         if (below != null)
           Semantics(
             liveRegion: bad,
@@ -206,7 +218,50 @@ class WbField extends StatelessWidget {
   }
 }
 
+/// Draws the focus ring around [child] while a [FieldInput] in it is focused.
+///
+/// The input itself has no box of its own, and its label sits right on top of
+/// it, so the ring goes around everything that looks like the field.
+class FieldRing extends StatefulWidget {
+  /// A ring around [child].
+  const FieldRing({
+    required this.child,
+    this.radius = BorderRadius.zero,
+    super.key,
+  });
+
+  /// The field.
+  final Widget child;
+
+  /// The corners of [child].
+  final BorderRadius radius;
+
+  @override
+  State<FieldRing> createState() => _FieldRingState();
+}
+
+class _FieldRingState extends State<FieldRing> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    onFocusChange: (on) => setState(() => _focused = on),
+    child: WbBox(
+      style: WbBoxStyle(
+        radius: widget.radius,
+        focusRing: _focused ? WbTheme.of(context).focusRing : null,
+      ),
+      child: widget.child,
+    ),
+  );
+}
+
 /// The editable part of a [WbField], also used on an editable pass.
+///
+/// Put it in a [FieldRing], which shows that it is focused.
 class FieldInput extends StatefulWidget {
   /// An editor that is spoken as [label].
   const FieldInput({
@@ -460,13 +515,7 @@ class _FieldInputState extends State<FieldInput>
                   ignoring: !widget.enabled,
                   child: _gestures.buildGestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    child: WbBox(
-                      style: WbBoxStyle(
-                        focusRing: _focus.hasFocus ? c.focusRing : null,
-                        focusGap: 4,
-                      ),
-                      child: body,
-                    ),
+                    child: body,
                   ),
                 ),
               ),

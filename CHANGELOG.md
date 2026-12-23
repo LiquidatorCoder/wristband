@@ -1,3 +1,8 @@
+## 0.1.1
+
+- The focus ring of a text field goes around its box, or around its label and
+  line. It no longer crosses the border or cuts through the label.
+
 ## 0.1.0
 
 First version.

@@ -307,22 +307,24 @@ class WbPass extends StatelessWidget {
       String value,
       ValueChanged<String>? onChanged, {
       bool big = false,
-    }) => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ExcludeSemantics(
-          child: WbText(label, type: WbType.label11, color: c.inkMuted),
-        ),
-        FieldInput(
-          label: label,
-          value: value,
-          onChanged: onChanged,
-          type: big ? WbType.wordmark.withLineHeight(44) : WbType.value,
-          height: big ? 44 : 32,
-          line: dashes,
-        ),
-      ],
+    }) => FieldRing(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ExcludeSemantics(
+            child: WbText(label, type: WbType.label11, color: c.inkMuted),
+          ),
+          FieldInput(
+            label: label,
+            value: value,
+            onChanged: onChanged,
+            type: big ? WbType.wordmark.withLineHeight(44) : WbType.value,
+            height: big ? 44 : 32,
+            line: dashes,
+          ),
+        ],
+      ),
     );
     final print = editable
         ? [

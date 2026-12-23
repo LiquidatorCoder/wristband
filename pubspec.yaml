@@ -2,7 +2,7 @@ name: wristband
 description: >-
   A pixel-exact late-nineties desktop design system for Flutter, in cream and
   lavender, with collectable wristbands, dithered pictures and pixel type.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/LiquidatorCoder/wristband
 issue_tracker: https://github.com/LiquidatorCoder/wristband/issues
 topics:
